@@ -1050,6 +1050,33 @@ body{background:radial-gradient(1200px 600px at 110% -10%,light-dark(#efe4fb,#2a
 #menu .bkrow button{background:rgba(255,255,255,.04)!important;color:#eaf2f7!important;border:1px solid rgba(255,255,255,.14)!important;border-radius:999px;box-shadow:none!important}
 #menu .bkrow .main{background:radial-gradient(circle at 50% 0%,#3aa39a,#1d5f63)!important;border:0!important;box-shadow:0 0 16px -4px #3aa39a!important}
 #menu .rsask{border-color:#c47aa5}#menu .rsask .main{background:radial-gradient(circle at 50% 0%,#d98bb6,#8e3d69)!important;box-shadow:0 0 16px -4px #c47aa5!important}
+/* ===== GLOWING ORB ICONS everywhere ===== */
+:root{--navy:#0b2230}
+/* header count tiles */
+.counts .ti{width:34px!important;height:34px!important;border-radius:50%!important;background:radial-gradient(circle,var(--navy) 44%,var(--c) 100%)!important;box-shadow:0 0 14px -2px var(--c),inset 0 0 0 1px rgba(255,255,255,.08)!important;top:7px!important;right:7px!important}
+.counts .ti svg{width:16px;height:16px;stroke-width:2}
+.tP .ti{--c:#3fd08a}.tA .ti{--c:#ff6b7a}.tL .ti{--c:#ffbd45}.tE .ti{--c:#5aa8ff}
+/* tabs */
+.tabs button .ic{box-sizing:content-box;padding:7px;border-radius:50%;color:#fff!important;--c:#2f7f86;background:radial-gradient(circle,var(--navy) 44%,var(--c) 100%);box-shadow:0 0 12px -2px var(--c);width:17px;height:17px;stroke-width:1.7}
+.tabs button[data-tab=pAtt] .ic{--c:#2f9aa0}.tabs button[data-tab=pLesson] .ic{--c:#a9b6c0}.tabs button[data-tab=pInc] .ic{--c:#c47aa5}.tabs button[data-tab=pHist] .ic{--c:#6f8fe0}
+.tabs button[aria-selected=true] .ic{box-shadow:0 0 18px 0 var(--c),0 0 0 1.5px rgba(255,255,255,.5)}
+/* compact status buttons */
+#list.cmp .seg button,#list.cmp .seg button.on{border-radius:50%!important;width:40px;height:40px!important;min-height:40px!important;padding:0!important;border:0!important;transform:none!important;color:#fff!important;background:radial-gradient(circle,var(--navy) 46%,var(--c) 100%)!important;box-shadow:0 0 10px -4px var(--c)!important;opacity:.38;transition:opacity .15s,box-shadow .15s,transform .15s}
+#list.cmp .seg button.on{opacity:1;box-shadow:0 0 16px 0 var(--c),inset 0 0 0 1px rgba(255,255,255,.12)!important}
+#list.cmp .seg button:active{transform:scale(.92)!important}
+#list.cmp .seg .si{width:17px;height:17px;stroke-width:2}
+#list.cmp .seg .P{--c:#3fd08a}#list.cmp .seg .A{--c:#ff6b7a}#list.cmp .seg .L{--c:#ffbd45}#list.cmp .seg .E{--c:#5aa8ff}
+#list.cmp .seg{grid-template-columns:repeat(4,40px)!important;gap:6px!important}
+@media (max-width:360px){#list.cmp .seg{grid-template-columns:repeat(4,36px)!important;gap:4px!important}#list.cmp .seg button{width:36px;height:36px!important;min-height:36px!important}}
+/* weekly report action bar */
+.wkbtns button svg{border-radius:50%!important;padding:12px!important;background:radial-gradient(circle,var(--navy) 44%,var(--c) 100%)!important;box-shadow:0 0 16px -2px var(--c)!important;stroke-width:1.7}
+.wkbtns .b1{--c:#c47aa5}.wkbtns .b2{--c:#3fd08a}.wkbtns .b3{--c:#2f9aa0}.wkbtns .b4{--c:#8d7cc4}
+/* upload + other headings */
+.upbox .mic,.mh .mic{border-radius:50%!important;--c:#2f9aa0;background:radial-gradient(circle,var(--navy) 44%,var(--c) 100%)!important;box-shadow:0 0 14px -2px var(--c)!important}
+.upbox .mic svg,.mh .mic svg{stroke-width:1.6}
+/* view toggle */
+.vbtn{border-radius:50%!important;width:44px!important;min-width:44px;height:44px;padding:0!important;color:#fff!important;border:0!important;--c:#a9b6c0;background:radial-gradient(circle,var(--navy) 44%,var(--c) 100%)!important;box-shadow:0 0 14px -2px var(--c)!important}
+.vbtn svg{stroke-width:1.8}
 </style>
 </body>
 </html>
