@@ -134,6 +134,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--or);outline-off
 <div id="menu" class="menu" hidden><div class="mback" id="menuBack"></div><nav class="mpanel" aria-label="Menu">
 <div class="mtop"><h2>Menu</h2><button id="menuClose" class="mx" aria-label="Close menu">✕</button></div>
 <button class="mi" data-go="rep"><span class="mic g1"><svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z"/><path d="M14 2v5h5M9 13h6M9 17h6"/></svg></span>Report</button>
+<button class="mi" data-go="wk"><span class="mic g5"><svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2M9 12h6M9 16h6"/></svg></span>Weekly Report (school form)</button>
 <button class="mi" data-go="csv"><span class="mic g2"><svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18"/></svg></span>Export to Google Sheets</button>
 <button class="mi" data-go="hist"><span class="mic g3"><svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M8 15h2M14 15h2"/></svg></span>History</button>
 <button class="mi" data-go="man"><span class="mic g4"><svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>Class setup</button>
@@ -146,6 +147,21 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--or);outline-off
 <div id="rsAsk" hidden class="rsask"><p id="rsTxt"></p><div class="bkrow"><button id="rsYes" class="main">Replace my records</button><button id="rsNo">Cancel</button></div></div>
 <p class="empty" id="bkMsg" aria-live="polite"></p></section>
 </nav></div>
+<section id="wkr" class="ov" aria-label="Weekly Report"><div class="tbar"><button class="tback" data-for="wkClose" aria-label="Back"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Back</button></div><div class="wrap">
+<div class="wkpick"><label>Week<input type="date" id="wkDate"></label><span id="wkWeek"></span></div>
+<div class="paper">
+ <div class="phd"><img id="wkLogo" alt="Pattanawit School logo"><div>Pattanawit School (S.I.S: School of Intelligent Skills)<br>PWS: School of Learning Through Play &amp; Learn Wisdom and Social Skills<br>114 Soi Nonthaburi 46 Sanambinam Road Sub – District Thasai District Meaung Nonthaburi 11000</div></div>
+ <div class="ptt">Weekly Report: During <b id="wkDuring"></b></div>
+ <div class="pnm"><label>Name: <input id="wkName" maxlength="40" placeholder="……………………"></label><label>Homeroom Teacher Class <input id="wkCls" maxlength="12" placeholder="……"></label></div>
+ <table class="ptab"><colgroup><col class="c1"><col><col class="c3"></colgroup><thead><tr><th>Day</th><th>Description</th><th>Remark</th></tr></thead><tbody id="wkRows"></tbody></table>
+ <div class="psend">Send: On Friday 03.30 PM.</div>
+ <div class="pdir">(Director Acknowledged)</div>
+</div>
+<div class="bkrow"><button id="wkAdd">+ Add row</button><button id="wkClear">Clear form</button></div>
+<p class="empty" id="wkMsg" aria-live="polite"></p>
+<div class="bkrow" style="margin-bottom:40px"><button id="wkPdf" class="main">Download PDF</button><button id="wkShare" style="background:#06c755;color:#fff;border:0">Share PDF (LINE / Drive)</button></div>
+<button id="wkClose" hidden>Close</button></div></section>
+<div id="wkPages" aria-hidden="true" style="position:fixed;left:-10000px;top:0"></div>
 <footer class="cr"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M15 9.5a4 4 0 1 0 0 5"/></svg><span>2026 Reza Razavi</span><span>·</span><span>This app was built by Reza.</span></footer>
 
 <style>
@@ -421,6 +437,63 @@ document.querySelectorAll(".tback").forEach(b => b.addEventListener("click", () 
 const VIEW_IC = {"list": "<svg class=\"si\" width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01\"/></svg>", "cards": "<svg class=\"si\" width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"3\" y=\"3\" width=\"18\" height=\"7\" rx=\"2\"/><rect x=\"3\" y=\"14\" width=\"18\" height=\"7\" rx=\"2\"/></svg>"};
 $("viewBtn").addEventListener("click", () => { VIEW = VIEW === "cmp" ? "cards" : "cmp"; try { localStorage.setItem("view", VIEW); } catch(e) {} applyView(); });
 applyView();
+
+/* WEEKLY REPORT (school form) */
+const WK = {rows: [], mon: ""};
+const pad2 = n => String(n).padStart(2, "0");
+function monOf(iso){ const [y,m,d] = iso.split("-").map(Number), dt = new Date(y, m-1, d), wd = (dt.getDay() + 6) % 7; dt.setDate(dt.getDate() - wd); return isoOf(dt); }
+function addDays(iso, n){ const [y,m,d] = iso.split("-").map(Number), dt = new Date(y, m-1, d + n); return isoOf(dt); }
+const dmy = iso => { const [y,m,d] = iso.split("-"); return d + "/" + m + "/" + y; };
+const wkKey = () => "wk-" + CLS.id + "-" + WK.mon;
+const wkBlank = () => Array.from({length: 20}, () => ({day:"", desc:"", rem:""}));
+function wkLoad(){ WK.mon = monOf($("wkDate").value || date); const saved = lsGet(wkKey());
+  WK.rows = saved && Array.isArray(saved.rows) ? saved.rows : wkBlank();
+  const span = dmy(WK.mon) + " – " + dmy(addDays(WK.mon, 4)); $("wkWeek").textContent = span; $("wkDuring").textContent = span; wkRender(); }
+const wkSave = () => lsSet(wkKey(), {rows: WK.rows, updated: Date.now()});
+const grow = t => { t.style.height = "auto"; t.style.height = (t.scrollHeight + 2) + "px"; };
+function wkRender(){ $("wkRows").innerHTML = WK.rows.map((r, i) => `<tr class="wkrow" data-i="${i}"><td><textarea data-f="day" rows="1" aria-label="Day, row ${i+1}">${esc(r.day)}</textarea></td><td><textarea data-f="desc" rows="1" aria-label="Description, row ${i+1}">${esc(r.desc)}</textarea></td><td><textarea data-f="rem" rows="1" aria-label="Remark, row ${i+1}">${esc(r.rem)}</textarea></td></tr>`).join(""); $("wkRows").querySelectorAll("textarea").forEach(grow); }
+$("wkRows").addEventListener("input", e => { const t = e.target, r = t.closest(".wkrow"); if (!r || !t.dataset.f) return; WK.rows[+r.dataset.i][t.dataset.f] = t.value; grow(t); wkSave(); });
+$("wkAdd").addEventListener("click", () => { WK.rows.push({day:"", desc:"", rem:""}); wkSave(); wkRender(); const ta = $("wkRows").querySelectorAll('textarea[data-f="desc"]'); ta[ta.length-1].focus(); });
+let wkClrArm = 0;
+$("wkClear").addEventListener("click", () => { const b = $("wkClear"), th = LANG === "th"; if (Date.now() - wkClrArm > 3500) { wkClrArm = Date.now(); b.textContent = th ? "แตะอีกครั้งเพื่อล้าง" : "Tap again to clear"; setTimeout(() => { b.textContent = th ? "ล้างแบบฟอร์ม" : "Clear form"; }, 3500); return; }
+  wkClrArm = 0; WK.rows = wkBlank(); wkSave(); wkRender(); b.textContent = th ? "ล้างแบบฟอร์ม" : "Clear form"; $("wkMsg").textContent = th ? "ล้างแล้ว" : "The form is clear."; });
+$("wkDate").addEventListener("change", wkLoad);
+["wkName","wkCls"].forEach(id => $(id).addEventListener("input", () => { try { localStorage.setItem(id, $(id).value); } catch(e) {} }));
+function openWk(){ $("wkDate").value = date; let n = null, c = null; try { n = localStorage.getItem("wkName"); c = localStorage.getItem("wkCls"); } catch(e) {}
+  $("wkName").value = n ?? ""; $("wkCls").value = c ?? CLS.name; $("wkMsg").textContent = ""; $("wkLogo").src = LOGO; $("wkr").classList.add("open"); wkLoad(); document.body.style.overflow = "hidden"; $("wkr").scrollTop = 0; }
+$("wkClose").addEventListener("click", () => { $("wkr").classList.remove("open"); document.body.style.overflow = ""; });
+function wkPagesHtml(){
+  const per = 20, rows = WK.rows.filter(r => r.day.trim() || r.desc.trim() || r.rem.trim()), pages = [];
+  for (let i = 0; i < Math.max(1, rows.length); i += per) pages.push(rows.slice(i, i + per));
+  const head = `<div class="hd"><img src="${LOGO}" alt=""><div>Pattanawit School (S.I.S: School of Intelligent Skills)<br>PWS: School of Learning Through Play &amp; Learn Wisdom and Social Skills<br>114 Soi Nonthaburi 46 Sanambinam Road Sub – District Thasai District Meaung Nonthaburi 11000</div></div>`;
+  const dots = (v, w) => v ? `<b style="font-weight:600">${esc(v)}</b>` : "…".repeat(w);
+  return pages.map((pr, pi) => { const last = pi === pages.length - 1, fill = Math.max(0, (last ? 20 : per) - pr.length);
+    return `<div class="wkpage">${head}<div class="tt">Weekly Report: During ${dots(dmy(WK.mon) + " – " + dmy(addDays(WK.mon, 4)), 30)}</div>
+    <div class="nm">Name: ${dots($("wkName").value.trim(), 40)} &nbsp; Homeroom Teacher Class ${dots($("wkCls").value.trim(), 10)}</div>
+    <table><colgroup><col style="width:92px"><col><col style="width:92px"></colgroup><tr><th>Day</th><th>Description</th><th>Remark</th></tr>
+    ${pr.map(r => `<tr><td>${esc(r.day)}</td><td>${esc(r.desc).replace(/\n/g,"<br>")}</td><td style="font-size:11.5px">${esc(r.rem)}</td></tr>`).join("")}${"<tr><td></td><td></td><td></td></tr>".repeat(fill)}</table>
+    <div class="send">Send: On Friday 03.30 PM.</div>
+    ${last ? `<div class="dir"><div class="c">(Director Acknowledged)</div><div class="bx"><i></i>Acknowledged</div><div class="bx"><i></i>Other……………………………………………………………</div></div><div class="sig">Signature…………………………………………<br>(Dr.Pisit&nbsp; Purod)<br>School Director</div>` : ""}
+    ${pages.length > 1 ? `<div class="pg">Page ${pi+1} of ${pages.length}</div>` : ""}</div>`; }).join("");
+}
+async function wkPdfBlob(){
+  if (!window.jspdf || !window.html2canvas) throw new Error("nolib");
+  const box = $("wkPages"); box.innerHTML = wkPagesHtml(); const pdf = new jspdf.jsPDF({unit: "pt", format: "a4"});
+  const pages = [...box.querySelectorAll(".wkpage")];
+  for (let i = 0; i < pages.length; i++) { const cv = await html2canvas(pages[i], {scale: 2, backgroundColor: "#ffffff", logging: false});
+    if (i) pdf.addPage(); pdf.addImage(cv.toDataURL("image/jpeg", 0.92), "JPEG", 0, 0, 595.28, 841.89); }
+  box.innerHTML = ""; return pdf.output("blob");
+}
+const wkName = () => "Weekly Report " + ($("wkCls").value.trim() || CLS.name).replace(/[^\w.\- ]+/g, "-") + " " + WK.mon + ".pdf";
+const wkErr = e => { $("wkMsg").textContent = e && e.message === "nolib" ? (LANG === "th" ? "ต้องใช้อินเทอร์เน็ตเพื่อสร้าง PDF ลองอีกครั้งเมื่อออนไลน์" : "Making the PDF needs the internet once. Try again when online.") : (LANG === "th" ? "สร้าง PDF ไม่สำเร็จ ลองอีกครั้ง" : "The PDF was not made. Try again."); };
+$("wkPdf").addEventListener("click", async () => { $("wkMsg").textContent = LANG === "th" ? "กำลังสร้าง PDF…" : "Making the PDF…";
+  try { const b = await wkPdfBlob(); if (!downloads) throw 0; await downloads.save({filename: wkName(), data: b}); $("wkMsg").textContent = (LANG === "th" ? "บันทึกแล้ว: " : "Saved: ") + wkName(); } catch(e) { wkErr(e); } });
+$("wkShare").addEventListener("click", async () => { $("wkMsg").textContent = LANG === "th" ? "กำลังสร้าง PDF…" : "Making the PDF…";
+  try { const b = await wkPdfBlob(), f = new File([b], wkName(), {type: "application/pdf"});
+    if (navigator.canShare && navigator.canShare({files: [f]})) { await navigator.share({files: [f], title: wkName()}); $("wkMsg").textContent = LANG === "th" ? "ส่งแล้ว" : "Sent."; }
+    else { await downloads.save({filename: wkName(), data: b}); $("wkMsg").textContent = (LANG === "th" ? "แชร์ไม่ได้ในเครื่องนี้ จึงบันทึกไฟล์แทน: " : "Sharing is not available here, so the file was saved: ") + wkName(); } }
+  catch(e) { if (e && e.name === "AbortError") { $("wkMsg").textContent = ""; return; } wkErr(e); } });
+
 /* MENU */
 function openMenu(){ $("menu").hidden = false; $("menuBtn").setAttribute("aria-expanded","true"); $("menuMsg").textContent = ""; try { bkShowInfo(); } catch(e) {} document.body.style.overflow = "hidden"; $("menuClose").focus(); }
 function closeMenu(){ $("menu").hidden = true; $("menuBtn").setAttribute("aria-expanded","false"); document.body.style.overflow = ""; }
@@ -430,6 +503,7 @@ document.querySelectorAll("#menu .mi").forEach(b => b.addEventListener("click", 
   if (g === "csv") { exportCsv($("menuMsg")); return; }
   closeMenu();
   if (g === "rep") $("repBtn").click(); else if (g === "man") $("manBtn").click(); else if (g === "help") $("helpBtn").click();
+  else if (g === "wk") openWk();
   else if (g === "hist") document.querySelector('.tabs button[data-tab="pHist"]').click(); }));
 
 /* BACKUP */
@@ -672,7 +746,7 @@ $("sumBack").addEventListener("click", () => { $("sum").style.display = "none"; 
 { const c = lsGet("cfg"); applyCfg(c); const last = localStorage.getItem("lastCls"); try { const l = JSON.parse(last); CLS = CLASSES.find(x => x.id === l) || CLASSES[CLASSES.length-1]; } catch(e) { CLS = CLASSES[CLASSES.length-1]; } NAMES = CLS.names; fillCls(); }
 
 /* LANGUAGE */
-const TH = {"Card view": "มุมมองการ์ด", "Compact view": "มุมมองแบบย่อ", "#": "#", "Menu": "เมนู", "Close menu": "ปิดเมนู", "How to install": "วิธีติดตั้ง", "Export to Google Sheets": "ส่งออกไป Google Sheets", "Backup": "สำรองข้อมูล", "Back up now": "สำรองข้อมูลตอนนี้", "Restore from file": "กู้คืนจากไฟล์", "Replace my records": "แทนที่ข้อมูลของฉัน", "Save a copy of all your records to Google Drive, so nothing is lost if this phone is changed or cleared.": "เก็บสำเนาข้อมูลทั้งหมดไว้ใน Google Drive เพื่อไม่ให้ข้อมูลหายเมื่อเปลี่ยนหรือล้างเครื่อง", "This app was built by Reza.": "แอปนี้สร้างโดยเรซา (Reza)", "Here": "มาเรียน", "Absent": "ขาด", "Late": "มาสาย", "Leave": "ลา", "All classes": "ทุกห้อง", "Class setup": "ตั้งค่าห้องเรียน", "All present": "มาครบทุกคน", "Report": "รายงาน", "Saved on this phone": "บันทึกในเครื่องนี้แล้ว", "Saving…": "กำลังบันทึก…", "Saved online": "บันทึกออนไลน์แล้ว", "Saved on this phone only": "บันทึกในเครื่องนี้เท่านั้น", "Loading…": "กำลังโหลด…", "Attendance": "เช็คชื่อ", "Lesson": "การสอน", "Incidents": "เหตุการณ์", "History": "ประวัติ", "No students yet. Tap \"Class setup\" and add the names.": "ยังไม่มีนักเรียน แตะ \"ตั้งค่าห้องเรียน\" แล้วเพิ่มรายชื่อ", "Add student": "เพิ่มนักเรียน", "Lessons today": "คาบสอนวันนี้", "Tap \"Add lesson\" for each lesson you teach today.": "แตะ \"เพิ่มคาบสอน\" สำหรับแต่ละคาบที่สอนวันนี้", "+ Add lesson": "+ เพิ่มคาบสอน", "Student": "นักเรียน", "Whole class": "ทั้งห้อง", "What happened": "เกิดอะไรขึ้น", "Excellent behaviour": "พฤติกรรมดีเยี่ยม", "Helped others": "ช่วยเหลือเพื่อน", "Not listening / noisy": "ไม่ตั้งใจฟัง / เสียงดัง", "Disrupting class": "รบกวนการเรียน", "Disrespectful": "ไม่สุภาพ", "Fighting / rough play": "ทะเลาะ / เล่นรุนแรง", "Unsafe behaviour": "พฤติกรรมไม่ปลอดภัย", "Injury / first aid": "บาดเจ็บ / ปฐมพยาบาล", "Other": "อื่น ๆ", "Details": "รายละเอียด", "Action taken": "การดำเนินการ", "Add incident": "บันทึกเหตุการณ์", "No incidents today.": "วันนี้ไม่มีเหตุการณ์", "Install on your phone": "ติดตั้งบนมือถือ", "1. Open this page in Chrome.": "1. เปิดหน้านี้ใน Chrome", "2. Tap the menu": "2. แตะเมนู", "(top right).": "(มุมขวาบน)", "3. Tap": "3. แตะ", "Install app": "ติดตั้งแอป", "or": "หรือ", "Add to Home screen": "เพิ่มลงหน้าจอหลัก", "4. Tap": "4. แตะ", "Install": "ติดตั้ง", ". The icon appears on your Home screen.": ". ไอคอนจะแสดงบนหน้าจอหลัก", "1. Open this page in Safari.": "1. เปิดหน้านี้ใน Safari", "2. Tap the Share button.": "2. แตะปุ่มแชร์", "Add to Home Screen": "เพิ่มลงหน้าจอโฮม", ", then": ", แล้วแตะ", "Add": "เพิ่ม", "Good to know": "ควรรู้", "Your class list and records stay on your own phone. Nobody else can see them. After the first visit it also works without internet.": "รายชื่อและบันทึกทั้งหมดเก็บอยู่ในมือถือของคุณเอง คนอื่นมองไม่เห็น หลังเปิดครั้งแรกแล้วใช้งานได้แม้ไม่มีอินเทอร์เน็ต", "Install now": "ติดตั้งเลย", "Close": "ปิด", "Back": "กลับ", "Class name (example: P.3/2)": "ชื่อห้อง (เช่น ป.3/2)", "Your name (shown at the end of the report)": "ชื่อของคุณ (แสดงท้ายรายงาน)", "Students (one name per line)": "รายชื่อนักเรียน (หนึ่งชื่อต่อบรรทัด)", "Cancel": "ยกเลิก", "Save": "บันทึก", "Download PDF": "ดาวน์โหลด PDF", "Save image": "บันทึกรูปภาพ", "Share to LINE": "แชร์ไปที่ LINE", "How to install on your phone": "วิธีติดตั้งบนมือถือ", "How to install": "วิธีติดตั้ง", "Date": "วันที่", "Class": "ห้องเรียน", "New student name": "ชื่อนักเรียนใหม่", "Lesson log": "บันทึกการสอน", "Attendance history": "ประวัติการเข้าเรียน", "Short description": "คำอธิบายสั้น ๆ", "e.g. Warning given, talked to student, first aid": "เช่น ตักเตือน คุยกับนักเรียน ปฐมพยาบาล", "Edit classes": "แก้ไขห้องเรียน", "Teacher name": "ชื่อครู", "Language": "ภาษา", "Note": "หมายเหตุ", "Period / time": "คาบ / เวลา", "Subject": "วิชา", "Topic": "หัวข้อ", "Activity": "กิจกรรม", "Resources": "อุปกรณ์ / สื่อ", "Assessment": "การประเมินผล", "e.g. Period 1, 08:30-09:20": "เช่น คาบ 1, 08:30-09:20", "e.g. Physical Education": "เช่น พลศึกษา", "e.g. Football: passing": "เช่น ฟุตบอล: การส่งบอล", "e.g. Warm-up, passing drills, small game": "เช่น วอร์มอัพ ฝึกส่งบอล เกมย่อย", "e.g. 10 footballs, cones, bibs": "เช่น ลูกฟุตบอล 10 ลูก กรวย เสื้อเอี๊ยม", "e.g. Observation: most passed accurately": "เช่น สังเกต: ส่วนใหญ่ส่งได้แม่นยำ", "Remove": "ลบ", "Tap again to remove": "แตะอีกครั้งเพื่อลบ", "Remove incident": "ลบเหตุการณ์"};
+const TH = {"Week": "สัปดาห์", "Clear form": "ล้างแบบฟอร์ม", "Weekly Report (school form)": "รายงานประจำสัปดาห์ (แบบฟอร์มโรงเรียน)", "Weekly Report": "รายงานประจำสัปดาห์", "The school form, filled in from your lessons, incidents and attendance. Check it, change anything, then save the PDF. Send on Friday 03.30 PM.": "แบบฟอร์มของโรงเรียน เติมจากบันทึกการสอน เหตุการณ์ และการเช็คชื่อ ตรวจสอบและแก้ไขได้ แล้วบันทึกเป็น PDF ส่งวันศุกร์ 15.30 น.", "Any day in the week": "วันใดก็ได้ในสัปดาห์", "Name": "ชื่อ", "Homeroom Teacher Class": "ห้องที่เป็นครูประจำชั้น", "Your full name": "ชื่อ-นามสกุล", "Day": "วัน", "Description": "รายละเอียด", "Remark": "หมายเหตุ", "+ Add row": "+ เพิ่มแถว", "Fill again from my records": "เติมใหม่จากข้อมูลของฉัน", "Share PDF (LINE / Drive)": "แชร์ PDF (LINE / Drive)", "Card view": "มุมมองการ์ด", "Compact view": "มุมมองแบบย่อ", "#": "#", "Menu": "เมนู", "Close menu": "ปิดเมนู", "How to install": "วิธีติดตั้ง", "Export to Google Sheets": "ส่งออกไป Google Sheets", "Backup": "สำรองข้อมูล", "Back up now": "สำรองข้อมูลตอนนี้", "Restore from file": "กู้คืนจากไฟล์", "Replace my records": "แทนที่ข้อมูลของฉัน", "Save a copy of all your records to Google Drive, so nothing is lost if this phone is changed or cleared.": "เก็บสำเนาข้อมูลทั้งหมดไว้ใน Google Drive เพื่อไม่ให้ข้อมูลหายเมื่อเปลี่ยนหรือล้างเครื่อง", "This app was built by Reza.": "แอปนี้สร้างโดยเรซา (Reza)", "Here": "มาเรียน", "Absent": "ขาด", "Late": "มาสาย", "Leave": "ลา", "All classes": "ทุกห้อง", "Class setup": "ตั้งค่าห้องเรียน", "All present": "มาครบทุกคน", "Report": "รายงาน", "Saved on this phone": "บันทึกในเครื่องนี้แล้ว", "Saving…": "กำลังบันทึก…", "Saved online": "บันทึกออนไลน์แล้ว", "Saved on this phone only": "บันทึกในเครื่องนี้เท่านั้น", "Loading…": "กำลังโหลด…", "Attendance": "เช็คชื่อ", "Lesson": "การสอน", "Incidents": "เหตุการณ์", "History": "ประวัติ", "No students yet. Tap \"Class setup\" and add the names.": "ยังไม่มีนักเรียน แตะ \"ตั้งค่าห้องเรียน\" แล้วเพิ่มรายชื่อ", "Add student": "เพิ่มนักเรียน", "Lessons today": "คาบสอนวันนี้", "Tap \"Add lesson\" for each lesson you teach today.": "แตะ \"เพิ่มคาบสอน\" สำหรับแต่ละคาบที่สอนวันนี้", "+ Add lesson": "+ เพิ่มคาบสอน", "Student": "นักเรียน", "Whole class": "ทั้งห้อง", "What happened": "เกิดอะไรขึ้น", "Excellent behaviour": "พฤติกรรมดีเยี่ยม", "Helped others": "ช่วยเหลือเพื่อน", "Not listening / noisy": "ไม่ตั้งใจฟัง / เสียงดัง", "Disrupting class": "รบกวนการเรียน", "Disrespectful": "ไม่สุภาพ", "Fighting / rough play": "ทะเลาะ / เล่นรุนแรง", "Unsafe behaviour": "พฤติกรรมไม่ปลอดภัย", "Injury / first aid": "บาดเจ็บ / ปฐมพยาบาล", "Other": "อื่น ๆ", "Details": "รายละเอียด", "Action taken": "การดำเนินการ", "Add incident": "บันทึกเหตุการณ์", "No incidents today.": "วันนี้ไม่มีเหตุการณ์", "Install on your phone": "ติดตั้งบนมือถือ", "1. Open this page in Chrome.": "1. เปิดหน้านี้ใน Chrome", "2. Tap the menu": "2. แตะเมนู", "(top right).": "(มุมขวาบน)", "3. Tap": "3. แตะ", "Install app": "ติดตั้งแอป", "or": "หรือ", "Add to Home screen": "เพิ่มลงหน้าจอหลัก", "4. Tap": "4. แตะ", "Install": "ติดตั้ง", ". The icon appears on your Home screen.": ". ไอคอนจะแสดงบนหน้าจอหลัก", "1. Open this page in Safari.": "1. เปิดหน้านี้ใน Safari", "2. Tap the Share button.": "2. แตะปุ่มแชร์", "Add to Home Screen": "เพิ่มลงหน้าจอโฮม", ", then": ", แล้วแตะ", "Add": "เพิ่ม", "Good to know": "ควรรู้", "Your class list and records stay on your own phone. Nobody else can see them. After the first visit it also works without internet.": "รายชื่อและบันทึกทั้งหมดเก็บอยู่ในมือถือของคุณเอง คนอื่นมองไม่เห็น หลังเปิดครั้งแรกแล้วใช้งานได้แม้ไม่มีอินเทอร์เน็ต", "Install now": "ติดตั้งเลย", "Close": "ปิด", "Back": "กลับ", "Class name (example: P.3/2)": "ชื่อห้อง (เช่น ป.3/2)", "Your name (shown at the end of the report)": "ชื่อของคุณ (แสดงท้ายรายงาน)", "Students (one name per line)": "รายชื่อนักเรียน (หนึ่งชื่อต่อบรรทัด)", "Cancel": "ยกเลิก", "Save": "บันทึก", "Download PDF": "ดาวน์โหลด PDF", "Save image": "บันทึกรูปภาพ", "Share to LINE": "แชร์ไปที่ LINE", "How to install on your phone": "วิธีติดตั้งบนมือถือ", "How to install": "วิธีติดตั้ง", "Date": "วันที่", "Class": "ห้องเรียน", "New student name": "ชื่อนักเรียนใหม่", "Lesson log": "บันทึกการสอน", "Attendance history": "ประวัติการเข้าเรียน", "Short description": "คำอธิบายสั้น ๆ", "e.g. Warning given, talked to student, first aid": "เช่น ตักเตือน คุยกับนักเรียน ปฐมพยาบาล", "Edit classes": "แก้ไขห้องเรียน", "Teacher name": "ชื่อครู", "Language": "ภาษา", "Note": "หมายเหตุ", "Period / time": "คาบ / เวลา", "Subject": "วิชา", "Topic": "หัวข้อ", "Activity": "กิจกรรม", "Resources": "อุปกรณ์ / สื่อ", "Assessment": "การประเมินผล", "e.g. Period 1, 08:30-09:20": "เช่น คาบ 1, 08:30-09:20", "e.g. Physical Education": "เช่น พลศึกษา", "e.g. Football: passing": "เช่น ฟุตบอล: การส่งบอล", "e.g. Warm-up, passing drills, small game": "เช่น วอร์มอัพ ฝึกส่งบอล เกมย่อย", "e.g. 10 footballs, cones, bibs": "เช่น ลูกฟุตบอล 10 ลูก กรวย เสื้อเอี๊ยม", "e.g. Observation: most passed accurately": "เช่น สังเกต: ส่วนใหญ่ส่งได้แม่นยำ", "Remove": "ลบ", "Tap again to remove": "แตะอีกครั้งเพื่อลบ", "Remove incident": "ลบเหตุการณ์"};
 const TR = [[/^(.+) Attendance$/, m => "เช็คชื่อ " + m[1]], [/^Lesson (\d+)$/, m => "คาบที่ " + m[1]], [/^Remove lesson (\d+)$/, m => "ลบคาบที่ " + m[1]], [/^Remove (.+)$/, m => "ลบ " + m[1]], [/^Note, (.+)$/, m => "หมายเหตุ, " + m[1]], [/^Arrived at, (.+)$/, m => "มาถึงเวลา, " + m[1]], [/^Action: (.+)$/, m => "การดำเนินการ: " + m[1]], [/^(.+?) · (\d\d:\d\d)$/, m => (TH[m[1]] || m[1]) + " · " + m[2]]];
 const tr = t => { if (TH[t]) return TH[t]; for (const [re, f] of TR) { const m = re.exec(t); if (m) return f(m); } return t; };
 const NO = new WeakMap(), WR = new WeakMap(), AO = new WeakMap(), ATTRS = ["placeholder", "aria-label", "title"], SKIP = "#sheet,script,style";
@@ -825,6 +899,36 @@ body{background:radial-gradient(1200px 600px at 110% -10%,light-dark(#efe4fb,#2a
   #list .st{transition:transform .15s,box-shadow .15s}#list .st:hover{transform:translateY(-2px)}
   .seg button:not(.on):hover{background:light-dark(#ece4f5,#33244a)}
 }
+/* ===== WEEKLY REPORT ===== */
+#wkr{display:none}#wkr.open{display:block}
+.wkpick{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:end;margin:4px 0 12px}.wkpick label{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--soft)}
+.wkpick input{min-height:44px;border-radius:12px;border:1px solid var(--line);padding:0 12px;font-size:16px;background:var(--card);color:var(--ink)}#wkWeek{font-weight:700;padding-bottom:10px}
+.paper{background:#fff;color:#111;border-radius:6px;box-shadow:0 10px 30px -10px rgba(40,10,70,.35),0 1px 3px rgba(0,0,0,.15);padding:18px 14px 22px;font-family:"Sarabun","Noto Sans Thai",Tahoma,Arial,sans-serif;max-width:794px;margin:0 auto}
+.phd{display:flex;gap:10px;align-items:center;border-bottom:1.5px solid #111;padding-bottom:6px;font-size:10.5px;line-height:1.45}.phd img{width:44px;height:44px;border-radius:50%;flex:none}
+.ptt{text-align:center;margin:16px 0 10px;font-size:15px}.ptt b{font-weight:600}
+.pnm{display:flex;flex-wrap:wrap;gap:8px 14px;justify-content:center;font-size:15px;margin-bottom:12px}.pnm label{display:flex;align-items:baseline;gap:6px}
+.pnm input{border:0;border-bottom:1.5px dotted #555;border-radius:0;background:transparent;color:#111;font-family:inherit;font-size:15px;font-weight:600;padding:2px 2px;min-width:0}
+.pnm #wkName{width:180px}.pnm #wkCls{width:64px}
+.ptab{width:100%;border-collapse:collapse;table-layout:fixed;font-size:14px}.ptab .c1{width:22%}.ptab .c3{width:22%}
+.ptab th{border:1px solid #111;font-weight:400;padding:5px 4px;background:#fff}
+.ptab td{border:1px solid #111;padding:0;vertical-align:top}
+.ptab textarea{display:block;width:100%;box-sizing:border-box;border:0;resize:none;overflow:hidden;background:transparent;color:#111;font-family:inherit;font-size:14px;line-height:1.35;padding:6px 6px;min-height:34px}
+.ptab textarea:focus{outline:2px solid #6b2c91;outline-offset:-2px;background:#faf6ff}
+.psend{text-align:right;font-size:12px;margin-top:5px}.pdir{text-align:center;margin-top:16px;font-size:13px;color:#444}
+@media (min-width:760px){.paper{padding:34px 48px 40px}.phd{font-size:13px}.phd img{width:62px;height:62px}.ptab .c1,.ptab .c3{width:14%}.pnm #wkName{width:280px}}
+.wkpage{width:794px;height:1123px;background:#fff;color:#000;font-family:"Sarabun","TH Sarabun New","Noto Sans Thai",Tahoma,Arial,sans-serif;position:relative;box-sizing:border-box;padding:38px 52px 30px 52px}
+.wkpage .hd{display:flex;gap:14px;align-items:center;border-bottom:1.5px solid #000;padding-bottom:6px}.wkpage .hd img{width:64px;height:64px;border-radius:50%}
+.wkpage .hd div{font-size:13.2px;line-height:1.55}
+.wkpage .tt{text-align:center;font-size:15px;margin:26px 0 14px}.wkpage .nm{font-size:15px;text-align:center;margin-bottom:12px}
+.wkpage table{width:100%;border-collapse:collapse;font-size:13px;table-layout:fixed}
+.wkpage th,.wkpage td{border:1px solid #000;padding:3px 6px;vertical-align:top;line-height:1.3;word-wrap:break-word}
+.wkpage th{font-weight:400;font-size:14px;text-align:center;padding:4px}
+.wkpage td{height:19px}
+.wkpage .send{text-align:right;font-size:12.5px;margin-top:4px}
+.wkpage .dir{margin-top:30px;font-size:14px}.wkpage .dir .c{text-align:center;margin-bottom:12px}
+.wkpage .bx{display:flex;align-items:center;gap:14px;margin:2px 0}.wkpage .bx i{display:inline-block;width:17px;height:17px;border:1px solid #000}
+.wkpage .sig{position:absolute;right:90px;bottom:68px;text-align:center;font-size:14px;line-height:1.9}
+.wkpage .pg{position:absolute;bottom:20px;left:0;right:0;text-align:center;font-size:11px;color:#555}
 </style>
 </body>
 </html>
