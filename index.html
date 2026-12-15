@@ -89,12 +89,10 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--or);outline-off
 .empty{color:var(--soft);font-size:14px}
 .sec[hidden],#pAtt[hidden]{display:none}
 </style>
-<section class="sec" id="pLesson" hidden aria-label="Lesson log"><h2>Lesson</h2>
-  <div class="two"><label>Subject<input id="lSubject" data-l="subject" placeholder="e.g. Physical Education"></label>
-  <label>Topic<input id="lTopic" data-l="topic" placeholder="e.g. Football: passing"></label></div>
-  <label>Activity<textarea id="lAct" data-l="act" placeholder="e.g. Warm-up, passing drills in pairs, small-sided game"></textarea></label>
-  <label>Resources<textarea id="lRes" data-l="resource" placeholder="e.g. 10 footballs, cones, bibs, whistle"></textarea></label>
-  <label>Assessment<textarea id="lAssess" data-l="assess" placeholder="e.g. Observation: most students passed accurately over 10 m"></textarea></label>
+<section class="sec" id="pLesson" hidden aria-label="Lesson log"><h2>Lessons today</h2>
+  <div class="empty" id="lEmpty">Tap "Add lesson" for each lesson you teach today.</div>
+  <div id="lessonList"></div>
+  <button id="lAdd" class="main" style="margin:8px 0 24px">+ Add lesson</button>
 </section>
 <section class="sec" id="pInc" hidden aria-label="Incidents"><h2>Incidents</h2>
   <div class="two"><label>Student<select id="iWho"></select></label><label>What happened<select id="iKind"></select></label></div>
@@ -192,10 +190,13 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt
 const isoOf = d => d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 const nice = iso => { const [y,m,d] = iso.split("-").map(Number); return new Date(y,m-1,d).toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long",year:"numeric"}); };
 // Other fields saved by earlier versions (behaviour marks, skills) are kept untouched in "extra".
-const fromData = g => { const {s, t, note, date, updated, lesson, inc, ...extra} = g || {};
-  const ls = typeof lesson === "string" ? {topic: lesson} : {...(lesson || {})};
-  return {s:{...(s||{})}, t:{...(t||{})}, note:{...(note||{})}, lesson: ls, inc: (inc || []).map(x => ({...x})), extra}; };
-const blank = () => ({s:{}, t:{}, note:{}, lesson:{}, inc:[], extra:{}});
+const fromData = g => { const {s, t, note, date, updated, lesson, lessons, inc, ...extra} = g || {};
+  let ls = Array.isArray(lessons) ? lessons.map(x => ({...x})) : [];
+  if (!ls.length && lesson) { const o = typeof lesson === "string" ? {topic: lesson} : {...lesson}; if (Object.keys(o).length) ls = [{id:"l0", ...o}]; }
+  return {s:{...(s||{})}, t:{...(t||{})}, note:{...(note||{})}, lessons: ls, inc: (inc || []).map(x => ({...x})), extra}; };
+const lessonsOf = d => Array.isArray(d.lessons) && d.lessons.length ? d.lessons : (d.lesson && typeof d.lesson === "object" && Object.keys(d.lesson).length ? [d.lesson] : (typeof d.lesson === "string" && d.lesson ? [{topic: d.lesson}] : []));
+const lessonHead = (x, n) => (n + ". " + [x.period, x.subject].filter(Boolean).join(" · ") + (x.topic ? " — " + x.topic : "")).replace(/^(\d+)\. $/, "$1. Lesson");
+const blank = () => ({s:{}, t:{}, note:{}, lessons:[], inc:[], extra:{}});
 
 let date = isoOf(new Date()), rec = blank(), db = null, loaded = false, saveTimer = null, saving = Promise.resolve(), downloads = null;
 $("date").value = date;
@@ -215,8 +216,20 @@ const KINDS = [["good","Excellent behaviour",1],["help","Helped others",1],["noi
 const KIND = Object.fromEntries(KINDS.map(([k,l,v]) => [k, {l, v}]));
 const fillWho = () => { $("iWho").innerHTML = `<option value="-1">Whole class</option>` + NAMES.map((n,i) => `<option value="${i}">${i+1}. ${esc(n)}</option>`).join(""); };
 $("iKind").innerHTML = KINDS.map(([k,l]) => `<option value="${k}">${esc(l)}</option>`).join("");
-const LF = {subject:"lSubject", topic:"lTopic", act:"lAct", resource:"lRes", assess:"lAssess"};
-function renderLesson(){ for (const k in LF) $(LF[k]).value = rec.lesson[k] || ""; }
+const LFIELDS = [["period","Period / time","e.g. Period 1, 08:30-09:20",0],["subject","Subject","e.g. Physical Education",0],["topic","Topic","e.g. Football: passing",0],["act","Activity","e.g. Warm-up, passing drills, small game",1],["resource","Resources","e.g. 10 footballs, cones, bibs",1],["assess","Assessment","e.g. Observation: most passed accurately",1]];
+function renderLesson(){
+  $("lEmpty").hidden = rec.lessons.length > 0;
+  $("lessonList").innerHTML = rec.lessons.map((x,n) => `<div class="lcard" data-id="${esc(x.id)}" style="border:1px solid var(--line);border-radius:16px;padding:12px;margin:10px 0;background:var(--card)"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b>Lesson ${n+1}</b><button class="rm lrm" aria-label="Remove lesson ${n+1}">Remove</button></div>
+    ${LFIELDS.map(([k,l,ph,ta]) => `<label>${l}${ta ? `<textarea data-f="${k}" placeholder="${esc(ph)}">${esc(x[k]||"")}</textarea>` : `<input data-f="${k}" placeholder="${esc(ph)}" value="${esc(x[k]||"")}">`}</label>`).join("")}</div>`).join("");
+}
+$("lAdd").addEventListener("click", () => { rec.lessons.push({id: Date.now().toString(36)}); renderLesson(); save(); const c = $("lessonList").querySelector(".lcard:last-child input"); if (c) c.focus(); });
+$("lessonList").addEventListener("input", e => { const f = e.target.dataset.f; if (!f) return; const x = rec.lessons.find(l => l.id === e.target.closest(".lcard").dataset.id); if (!x) return; if (e.target.value.trim()) x[f] = e.target.value; else delete x[f]; save(); });
+$("lessonList").addEventListener("click", e => {
+  const b = e.target.closest(".lrm"); if (!b) return;
+  if (b.dataset.arm) { rec.lessons = rec.lessons.filter(l => l.id !== b.closest(".lcard").dataset.id); renderLesson(); save(); return; }
+  b.dataset.arm = "1"; b.textContent = "Tap again to remove"; b.classList.add("arm");
+  setTimeout(() => { if (b.isConnected) { delete b.dataset.arm; b.textContent = "Remove"; b.classList.remove("arm"); } }, 3500);
+});
 const whoName = w => +w < 0 ? "Whole class" : NAMES[+w] || "";
 document.querySelector(".tabs").addEventListener("click", e => {
   const b = e.target.closest("button[data-tab]"); if (!b) return;
@@ -230,7 +243,6 @@ function renderInc(){
     return `<div class="inc"><div><span class="k ${k.v > 0 ? "pos" : k.v < 0 ? "neg" : ""}">${esc(k.l)}${x.time ? " · " + esc(x.time) : ""}</span><b>${esc(whoName(x.who))}</b>${esc(x.text || "")}${x.action ? `<br><span class="empty">Action: ${esc(x.action)}</span>` : ""}</div>
       <button data-del="${esc(x.id)}" aria-label="Remove incident">Remove</button></div>`; }).join("") : `<div class="empty">No incidents today.</div>`;
 }
-document.querySelector('[aria-label="Lesson log"]').addEventListener("input", e => { const k = e.target.dataset.l; if (!k) return; if (e.target.value.trim()) rec.lesson[k] = e.target.value; else delete rec.lesson[k]; save(); });
 $("iAdd").addEventListener("click", () => {
   const d = new Date(), time = String(d.getHours()).padStart(2,"0") + ":" + String(d.getMinutes()).padStart(2,"0");
   rec.inc.push({id: Date.now().toString(36), who: $("iWho").value, kind: $("iKind").value, text: $("iText").value.trim(), action: $("iAct").value.trim(), time: date === isoOf(d) ? time : ""});
@@ -285,7 +297,7 @@ function save(){
   if (!loaded) return;
   $("saveState").textContent = "Saving…";
   clearTimeout(saveTimer);
-  const d = date, c = CLS.id, data = JSON.parse(JSON.stringify({...rec.extra, date:d, cls:CLS.name, clsId:c, names:NAMES, s:rec.s, t:rec.t, note:rec.note, lesson:rec.lesson, inc:rec.inc, updated:Date.now()}));
+  const d = date, c = CLS.id, data = JSON.parse(JSON.stringify({...rec.extra, date:d, cls:CLS.name, clsId:c, names:NAMES, s:rec.s, t:rec.t, note:rec.note, lessons:rec.lessons, inc:rec.inc, updated:Date.now()}));
   lsSet(lk(d, c), data);
   saveTimer = setTimeout(() => { saving = saving.then(async () => {
     if (db) { try { await db.doc(dk(c, d)).set(data); $("saveState").textContent = "Saved online"; } catch(e) { $("saveState").textContent = "Saved on this phone only"; } }
@@ -295,8 +307,8 @@ function save(){
 
 /* REPORT */
 const LESSON_LABELS = [["subject","Subject"],["topic","Topic"],["act","Activity"],["resource","Resources"],["assess","Assessment"]];
-function lessonHtml(){ const f = LESSON_LABELS.filter(([k]) => rec.lesson[k]); if (!f.length) return "";
-  return `<h3 class="rh">Lesson</h3><div class="lbox">${f.map(([k,l]) => `<p><b>${l}:</b> ${esc(rec.lesson[k])}</p>`).join("")}</div>`; }
+function lessonHtml(){ if (!rec.lessons.length) return "";
+  return `<h3 class="rh">Lessons</h3>` + rec.lessons.map((x,n) => `<div class="lbox"><p><b>${esc(lessonHead(x,n+1))}</b></p>${LESSON_LABELS.filter(([k]) => k !== "subject" && k !== "topic" && x[k]).map(([k,l]) => `<p><b>${l}:</b> ${esc(x[k])}</p>`).join("")}</div>`).join(""); }
 function incHtml(){
   return `<h3 class="rh">Incidents</h3>` + (rec.inc.length ? `<table><thead><tr><th>Student</th><th>What happened</th><th>Action</th></tr></thead><tbody>${rec.inc.map(x => { const k = KIND[x.kind] || KIND.other;
     return `<tr><td>${esc(whoName(x.who))}${x.time ? `<br><span style="color:#53657a;font-size:12px">${esc(x.time)}</span>` : ""}</td><td><b class="${k.v > 0 ? "g" : k.v < 0 ? "r" : ""}">${esc(k.l)}</b>${x.text ? "<br>" + esc(x.text) : ""}</td><td>${esc(x.action || "")}</td></tr>`; }).join("")}</tbody></table>` : `<p class="lbox">No incidents today.</p>`); }
@@ -358,8 +370,7 @@ function makePdf(){
   });
   const need = h => { if (y + h > 280) { doc.addPage(); y = 18; } };
   const head = t => { need(14); y += 9; doc.setFont("helvetica","bold"); doc.setFontSize(12.5); doc.setTextColor(...ink); doc.text(t, 18, y); y += 3; };
-  const lf = LESSON_LABELS.filter(([k]) => rec.lesson[k]);
-  if (lf.length) { head("Lesson"); lf.forEach(([k,l]) => { doc.setFontSize(10.5); const ls = doc.splitTextToSize(pdfSafe(l + ": " + rec.lesson[k]), 170); need(ls.length * 5 + 2); doc.setFont("helvetica","normal"); doc.setTextColor(...ink); doc.text(ls, 18, y + 5); y += ls.length * 5 + 1.5; }); }
+  if (rec.lessons.length) { head("Lessons"); rec.lessons.forEach((x,n) => { const lines = [lessonHead(x,n+1)].concat(LESSON_LABELS.filter(([k]) => k !== "subject" && k !== "topic" && x[k]).map(([k,l]) => l + ": " + x[k])); lines.forEach((ln,q) => { doc.setFontSize(10.5); const ls = doc.splitTextToSize(pdfSafe(ln), 170); need(ls.length * 5 + 2); doc.setFont("helvetica", q ? "normal" : "bold"); doc.setTextColor(...ink); doc.text(ls, 18, y + 5); y += ls.length * 5 + 1.5; }); y += 2; }); }
   head("Incidents");
   if (!rec.inc.length) { doc.setFont("helvetica","normal"); doc.setFontSize(10.5); doc.text("No incidents today.", 18, y + 5); y += 7; }
   rec.inc.forEach(x => { const k = KIND[x.kind] || KIND.other, line1 = whoName(x.who) + (x.time ? " (" + x.time + ")" : "") + " - " + k.l, line2 = [x.text, x.action ? "Action: " + x.action : ""].filter(Boolean).join("  |  ");
@@ -426,7 +437,7 @@ async function saveFile(make, filename, done){
 $("pdfBtn").addEventListener("click", () => saveFile(makePdf, fileBase() + " " + date + ".pdf", "PDF saved."));
 function lineText(){
   const c = counts(), rs = rows(), pick = k => rs.filter(r => r.s === k).map(r => "- " + r.name + (r.t ? " (" + r.t + ")" : "")).join("\n") || "- none";
-  return `${CLS.name} Attendance\n${nice(date)}\n\nHere: ${c.P} / ${NAMES.length}\n\nAbsent (${c.A}):\n${pick("A")}\n\nLate (${c.L}):\n${pick("L")}\n\nLeave (${c.E}):\n${pick("E")}${rec.lesson.subject || rec.lesson.topic ? "\n\nLesson: " + [rec.lesson.subject, rec.lesson.topic].filter(Boolean).join(" - ") : ""}${rec.inc.length ? "\n\nIncidents:\n" + rec.inc.map(x => "- " + whoName(x.who) + ": " + (KIND[x.kind] || KIND.other).l + (x.text ? " - " + x.text : "")).join("\n") : ""}\n\n${FOOT}`;
+  return `${CLS.name} Attendance\n${nice(date)}\n\nHere: ${c.P} / ${NAMES.length}\n\nAbsent (${c.A}):\n${pick("A")}\n\nLate (${c.L}):\n${pick("L")}\n\nLeave (${c.E}):\n${pick("E")}${rec.lessons.length ? "\n\nLessons:\n" + rec.lessons.map((x,n) => lessonHead(x,n+1)).join("\n") : ""}${rec.inc.length ? "\n\nIncidents:\n" + rec.inc.map(x => "- " + whoName(x.who) + ": " + (KIND[x.kind] || KIND.other).l + (x.text ? " - " + x.text : "")).join("\n") : ""}\n\n${FOOT}`;
 }
 /* A picture of the report exactly as it shows on screen; the drawn picture is the fallback. */
 async function shot(){
@@ -504,7 +515,7 @@ async function renderWeek(){
   const days = [0,1,2,3,4].map(i => addD(wkStart, i)), tot = {};
   $("wkDate").value = isoOf(wkStart);
   const recs = await Promise.all(days.map(dt => dayData(isoOf(dt))));
-  let rec_n = 0, absT = 0, lateT = 0, incT = 0;
+  let rec_n = 0, absT = 0, lateT = 0, incT = 0, lessT = 0;
   const rowsHtml = days.map((dt,k) => {
     const d = recs[k], th = "border:1px solid #dbe5ee;padding:6px;vertical-align:top;font-size:13px";
     if (!d) return `<tr><td style="${th};white-space:nowrap"><b>${esc(shortD(dt))}</b></td><td style="${th};color:#7a8aa0" colspan="2">No record</td></tr>`;
@@ -514,14 +525,15 @@ async function renderWeek(){
     const A = by("A"), L = by("L"), E = by("E"), here = nm.length - A.length - L.length - E.length;
     nm.forEach((n,i) => { const v = s[i]; if (v === "A" || v === "L" || v === "E") { tot[n] = tot[n] || {A:0,L:0,E:0}; tot[n][v]++; } });
     absT += A.length; lateT += L.length; incT += (d.inc || []).length;
-    const ls = d.lesson || {}, lessonLines = LESSON_LABELS.filter(([key]) => ls[key]).map(([key,l]) => `<div><b>${l}:</b> ${esc(ls[key])}</div>`).join("") || `<span style="color:#7a8aa0">No lesson logged</span>`;
+    const lsn = lessonsOf(d); lessT += lsn.length;
+    const lessonLines = lsn.length ? lsn.map((x,n) => `<div style="${n ? "margin-top:7px;padding-top:6px;border-top:1px dashed #dbe5ee" : ""}"><b>${esc(lessonHead(x,n+1))}</b>${LESSON_LABELS.filter(([key]) => key !== "subject" && key !== "topic" && x[key]).map(([key,l]) => `<div>${l}: ${esc(x[key])}</div>`).join("")}</div>`).join("") : `<span style="color:#7a8aa0">No lesson logged</span>`;
     const inc = (d.inc || []).map(x => { const who = +x.who < 0 ? "Whole class" : (nm[+x.who] || ""); const kk = (KIND[x.kind] || KIND.other).l; return `<div style="margin-top:4px"><b>${esc(who)}</b> - ${esc(kk)}${x.text ? ": " + esc(x.text) : ""}${x.action ? " (Action: " + esc(x.action) + ")" : ""}</div>`; }).join("");
     return `<tr><td style="${th};white-space:nowrap"><b>${esc(shortD(dt))}</b></td><td style="${th}">${lessonLines}${inc ? `<div style="margin-top:6px;border-top:1px dashed #dbe5ee;padding-top:4px"><b>Incidents</b>${inc}</div>` : ""}</td><td style="${th}">Here ${here + L.length}/${nm.length}${A.length ? `<div style="color:#b3261e"><b>Absent:</b> ${esc(A.join(", "))}</div>` : ""}${L.length ? `<div><b>Late:</b> ${esc(L.join(", "))}</div>` : ""}${E.length ? `<div><b>Leave:</b> ${esc(E.join(", "))}</div>` : ""}</td></tr>`;
   }).join("");
   const stud = Object.entries(tot).sort((a,b) => (b[1].A*3 + b[1].L + b[1].E) - (a[1].A*3 + a[1].L + a[1].E));
   const th2 = "border:1px solid #dbe5ee;padding:6px;font-size:13px";
   $("wkSheet").innerHTML = `<div class="brand" style="margin-bottom:12px"><img class="logo" src="${LOGO}" alt="Pattanawit School logo" style="box-shadow:0 0 0 1px #dbe5ee"><div><h2 style="margin:0">Weekly Report — Class ${esc(CLS.name)}</h2><div class="meta" style="margin:4px 0 0">Pattanawit School · ${esc(shortD(days[0]))} – ${esc(shortD(days[4]))} ${days[4].getFullYear()}</div></div></div>
-    <div class="sum"><div><b>${rec_n}/5</b>Days recorded</div><div><b>${absT}</b>Absences</div><div><b>${lateT}</b>Late</div><div><b>${incT}</b>Incidents</div></div>
+    <div class="sum"><div><b>${rec_n}/5</b>Days recorded</div><div><b>${lessT}</b>Lessons</div><div><b>${absT}</b>Absences</div><div><b>${lateT}</b>Late</div><div><b>${incT}</b>Incidents</div></div>
     <table style="width:100%;border-collapse:collapse;margin-top:10px"><thead><tr style="background:#f3f6f9"><th style="${th2};text-align:left">Day</th><th style="${th2};text-align:left">Lesson</th><th style="${th2};text-align:left">Attendance</th></tr></thead><tbody>${rowsHtml}</tbody></table>
     ${stud.length ? `<h3 class="rh">Students to follow up</h3><table style="width:100%;border-collapse:collapse"><thead><tr style="background:#f3f6f9"><th style="${th2};text-align:left">Student</th><th style="${th2}">Absent</th><th style="${th2}">Late</th><th style="${th2}">Leave</th></tr></thead><tbody>${stud.map(([n,v]) => `<tr><td style="${th2}">${esc(n)}</td><td style="${th2};text-align:center">${v.A || ""}</td><td style="${th2};text-align:center">${v.L || ""}</td><td style="${th2};text-align:center">${v.E || ""}</td></tr>`).join("")}</tbody></table>` : ""}
     <div class="chk" style="margin-top:14px">${esc(FOOT)}</div><div class="sig">Signature: ______________________</div>`;
