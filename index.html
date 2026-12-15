@@ -31,6 +31,10 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--or);outline-off
 .hrow{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}.hrow .hn{font-weight:600}.hrow .hp{font-weight:700}.hrow .hbar{grid-column:1/3;height:6px;border-radius:99px;background:var(--line);overflow:hidden}.hrow .hbar i{display:block;height:100%;border-radius:99px}.hrow .hd{grid-column:1/3;color:var(--soft);font-size:13px}
 .g{background:#1f8a4c}.y{background:#d9941a}.r{background:#c0392b}.note{font-size:12.5px;color:var(--soft);margin:10px 0}
 .help{min-width:44px}
+.tbar{position:sticky;top:0;z-index:2;display:flex;align-items:center;padding:8px 12px;background:rgba(255,255,255,.97);border-bottom:1px solid #e4dcec}
+.ov{padding-top:0!important}.ov .tbar{margin:0 0 14px}
+.tback{display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:0 14px 0 8px;background:#6b2c91;color:#fff;border:0;font-size:16px}
+.obar[hidden]{display:none!important}
 .menu{position:fixed;inset:0;z-index:7}.menu[hidden]{display:none}.mback{position:absolute;inset:0;background:rgba(20,10,30,.45)}
 .mpanel{position:absolute;top:0;right:0;bottom:0;width:min(360px,88vw);background:var(--bg);overflow:auto;padding:16px 16px 40px;box-shadow:-8px 0 24px rgba(0,0,0,.2);animation:min .18s ease-out}
 @keyframes min{from{transform:translateX(40px);opacity:.4}to{transform:none;opacity:1}}
@@ -193,21 +197,21 @@ td.c{text-align:center}
 .ov .obar .main{background:var(--or);color:#fff;border:0}
 .ov .row2{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
 </style>
-<section id="inst" class="ov" aria-label="How to install"><div class="wrap"><h2>Install on your phone</h2>
+<section id="inst" class="ov" aria-label="How to install"><div class="tbar"><button class="tback" data-for="instBack" aria-label="Back"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Back</button></div><div class="wrap"><h2>Install on your phone</h2>
 <div class="card"><b>Android (Chrome)</b><div class="m">1. Open this page in Chrome.<br>2. Tap the menu <b>⋮</b> (top right).<br>3. Tap <b>Install app</b> or <b>Add to Home screen</b>.<br>4. Tap <b>Install</b>. The icon appears on your Home screen.</div></div>
 <div class="card"><b>iPhone (Safari)</b><div class="m">1. Open this page in Safari.<br>2. Tap the Share button.<br>3. Tap <b>Add to Home Screen</b>, then <b>Add</b>.</div></div>
 <div class="card"><b>Good to know</b><div class="m">Your class list and records stay on your own phone. Nobody else can see them. After the first visit it also works without internet.</div></div>
 <div class="row2"><button id="instBtn" class="main" hidden style="background:var(--or);color:#fff;border:0">Install now</button></div></div>
-<div class="obar"><button id="instBack" class="main">Close</button></div></section>
-<section id="sum" class="ov" aria-label="All classes"><div class="wrap"><h2 id="sumT">All classes</h2><div id="sumBody"></div></div><div class="obar"><button id="sumBack" class="main">Back</button></div></section>
-<section id="man" class="ov" aria-label="Edit classes"><div class="wrap"><h2>Class setup</h2>
+<div class="obar" hidden><button id="instBack" class="main">Close</button></div></section>
+<section id="sum" class="ov" aria-label="All classes"><div class="tbar"><button class="tback" data-for="sumBack" aria-label="Back"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Back</button></div><div class="wrap"><h2 id="sumT">All classes</h2><div id="sumBody"></div></div><div class="obar" hidden><button id="sumBack" class="main">Back</button></div></section>
+<section id="man" class="ov" aria-label="Edit classes"><div class="tbar"><button class="tback" data-for="mCancel" aria-label="Back"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Back</button></div><div class="wrap"><h2>Class setup</h2>
 <label>Class name (example: P.3/2)<input id="mName" maxlength="20"></label>
 <label>Your name (shown at the end of the report)<input id="mTeacher" maxlength="30" placeholder="Teacher name"></label>
 <label>Students (one name per line)<textarea id="mNames"></textarea></label>
-<div class="m" id="mMsg"></div></div><div class="obar"><button id="mCancel">Cancel</button><button id="mSave" class="main">Save</button></div></section>
-<section id="rep" aria-label="Report"><div class="wrap">
+<div class="m" id="mMsg"></div></div><div class="obar"><button id="mCancel" hidden>Cancel</button><button id="mSave" class="main">Save</button></div></section>
+<section id="rep" aria-label="Report"><div class="tbar"><button class="tback" data-for="backBtn" aria-label="Back"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Back</button></div><div class="wrap">
   <div class="sheet" id="sheet"></div>
-  <div class="rbar"><div class="msg" id="msg"></div><button id="backBtn">Back</button><button id="pdfBtn" class="main" hidden>Download PDF</button><button id="saveImgBtn" hidden>Save image</button><button id="imgBtn" hidden style="background:#06c755;color:#fff;border:0">Share to LINE</button><button id="csvBtn" style="background:#188038;color:#fff;border:0">Export to Google Sheets</button></div>
+  <div class="rbar"><div class="msg" id="msg"></div><button id="backBtn" hidden>Back</button><button id="pdfBtn" class="main" hidden>Download PDF</button><button id="saveImgBtn" hidden>Save image</button><button id="imgBtn" hidden style="background:#06c755;color:#fff;border:0">Share to LINE</button><button id="csvBtn" style="background:#188038;color:#fff;border:0">Export to Google Sheets</button></div>
 </div></section>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
@@ -404,6 +408,7 @@ async function exportCsv(msgEl){
 $("csvBtn").addEventListener("click", () => exportCsv($("msg")));
 
 
+document.querySelectorAll(".tback").forEach(b => b.addEventListener("click", () => $(b.dataset.for).click()));
 /* MENU */
 function openMenu(){ $("menu").hidden = false; $("menuBtn").setAttribute("aria-expanded","true"); $("menuMsg").textContent = ""; try { bkShowInfo(); } catch(e) {} document.body.style.overflow = "hidden"; $("menuClose").focus(); }
 function closeMenu(){ $("menu").hidden = true; $("menuBtn").setAttribute("aria-expanded","false"); document.body.style.overflow = ""; }
