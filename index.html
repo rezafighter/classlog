@@ -788,6 +788,43 @@ body{background:radial-gradient(1200px 600px at 110% -10%,light-dark(#efe4fb,#2a
 #list.cmp .st.open .rm{display:inline-flex;align-items:center;grid-column:1/-1;justify-self:end}
 #list.cmp .st.open .av{outline:2px solid var(--p1);outline-offset:2px}
 @media (max-width:360px){#list.cmp .seg{grid-template-columns:repeat(4,34px);gap:4px}#list.cmp .seg button{height:36px;min-height:36px}}
+/* ===== RESPONSIVE: TABLET & LAPTOP ===== */
+#rep .wrap,.ov .wrap{max-width:760px}
+@media (min-width:760px){
+  .wrap{max-width:1040px;padding:0 24px}
+  .top{padding:28px 0 26px;border-radius:0 0 36px 36px}
+  .top h1{font-size:40px}
+  .logo{width:72px;height:72px}
+  .counts{gap:14px}.counts>div{padding:14px 14px 12px}.counts b{font-size:38px}.counts span{font-size:14px}
+  #list.cmp,#list:not(.cmp){grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  #list.cmp .st{align-self:start}
+  #lessonList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}
+  #histBody{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:28px;align-items:start}
+  #histBody>*{grid-column:1/-1}#histBody>.hday,#histBody>.hrow{grid-column:auto}
+  .tabs{grid-template-columns:repeat(4,minmax(0,170px));justify-content:start}
+  .tabs button{flex-direction:row;min-height:50px;gap:8px;font-size:15px}
+  .addrow{max-width:560px}
+}
+@media (min-width:1180px){
+  .wrap{max-width:1280px;padding:0 32px}
+  #list.cmp,#list:not(.cmp){grid-template-columns:repeat(3,minmax(0,1fr))}
+  #lessonList{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .top h1{font-size:44px}
+}
+@media (min-width:1600px){ #list.cmp{grid-template-columns:repeat(4,minmax(0,1fr))} }
+/* phones turned sideways: smaller header */
+@media (max-height:500px) and (orientation:landscape){
+  .top{padding:12px 0}.top h1{font-size:26px}.logo{width:44px;height:44px}.counts{margin-top:8px}.counts>div{padding:6px 10px}.counts b{font-size:24px}.counts .ti{width:22px;height:22px}.pct{margin-top:6px}
+  #list.cmp{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+/* mouse & trackpad: hover feedback */
+@media (hover:hover) and (pointer:fine){
+  button{transition:transform .12s,filter .12s,box-shadow .12s}
+  button:hover{filter:brightness(1.06)}
+  .mi:hover,.hday:hover,.bar button:hover{transform:translateY(-1px)}
+  #list .st{transition:transform .15s,box-shadow .15s}#list .st:hover{transform:translateY(-2px)}
+  .seg button:not(.on):hover{background:light-dark(#ece4f5,#33244a)}
+}
 </style>
 </body>
 </html>
