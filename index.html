@@ -50,7 +50,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--or);outline-off
   <div style="display:flex;gap:8px;align-items:center"><button id="helpBtn" class="help" aria-label="How to install on your phone" title="How to install"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M12 7v7m-3-3 3 3 3-3"/></svg></button><input type="date" id="date" class="date" aria-label="Date"></div></div>
   <div class="counts"><div><b id="cP">18</b><span>Here</span></div><div><b id="cA">0</b><span>Absent</span></div><div><b id="cL">0</b><span>Late</span></div><div><b id="cE">0</b><span>Leave</span></div></div>
 </div></header>
-<div class="wrap"><div class="bar"><select id="cls" aria-label="Class" hidden></select><button id="sumBtn" hidden>All classes</button><button id="manBtn">Class setup</button><button id="allBtn">All present</button><button id="repBtn" class="main">Report</button><span class="state" id="saveState">Loading…</span></div>
+<div class="wrap"><div class="bar"><select id="cls" aria-label="Class" hidden></select><button id="sumBtn" hidden>All classes</button><button id="manBtn">Class setup</button><button id="wkBtn">Weekly report</button><button id="allBtn">All present</button><button id="repBtn" class="main">Report</button><span class="state" id="saveState">Loading…</span></div>
 <div class="tabs" role="tablist"><button role="tab" data-tab="pAtt" aria-selected="true">Attendance</button><button role="tab" data-tab="pLesson" aria-selected="false">Lesson</button><button role="tab" data-tab="pInc" aria-selected="false">Incidents <span class="cnt" id="incCnt"></span></button></div></div>
 
 <style>
@@ -160,6 +160,8 @@ td.c{text-align:center}
 <div class="card"><b>Good to know</b><div class="m">Your class list and records stay on your own phone. Nobody else can see them. After the first visit it also works without internet.</div></div>
 <div class="row2"><button id="instBtn" class="main" hidden style="background:var(--or);color:#fff;border:0">Install now</button></div></div>
 <div class="obar"><button id="instBack" class="main">Close</button></div></section>
+<section id="wk" class="ov" aria-label="Weekly report"><div class="wrap"><div class="row2"><button id="wkPrev">&lsaquo; Prev</button><input type="date" id="wkDate" aria-label="Any day in the week" style="width:auto;flex:1;margin:0"><button id="wkNext">Next &rsaquo;</button></div><div id="wkSheet" style="background:#fff;color:#10223a"></div><div class="m" id="wkMsg"></div></div>
+<div class="obar"><button id="wkBack">Back</button><button id="wkPdf" class="main">Download PDF</button><button id="wkImg">Save image</button><button id="wkShare">Share</button></div></section>
 <section id="sum" class="ov" aria-label="All classes"><div class="wrap"><h2 id="sumT">All classes</h2><div id="sumBody"></div></div><div class="obar"><button id="sumBack" class="main">Back</button></div></section>
 <section id="man" class="ov" aria-label="Edit classes"><div class="wrap"><h2>Class setup</h2>
 <label>Class name (example: P.3/2)<input id="mName" maxlength="20"></label>
@@ -486,6 +488,68 @@ $("sumBtn").addEventListener("click", async () => {
     out.push(`<div class="card"><b>${esc(c.name)}</b> <span class="${A.length ? "bad" : "ok"}">${here + L.length}/${c.names.length} in class</span><div class="m">${A.length ? "Absent: " + esc(A.join(", ")) : "No absences"}${L.length ? "<br>Late: " + esc(L.join(", ")) : ""}${E.length ? "<br>Leave: " + esc(E.join(", ")) : ""}${(d.inc||[]).length ? "<br>Incidents: " + d.inc.length : ""}</div></div>`);
   }
   $("sumBody").innerHTML = out.join("");
+});
+
+/* WEEKLY REPORT */
+const mondayOf = iso => { const [y,m,d] = iso.split("-").map(Number), dt = new Date(y,m-1,d); dt.setDate(dt.getDate() - (dt.getDay()+6)%7); return dt; };
+const addD = (dt,n) => { const x = new Date(dt); x.setDate(x.getDate()+n); return x; };
+const shortD = dt => dt.toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"});
+let wkStart = mondayOf(date);
+async function dayData(iso){
+  let d = lsGet(lk(iso)) || (CLS.id === "P6-1" ? lsGet("p61-"+iso) : null);
+  if (db) { try { const sn = await db.doc(dk(CLS.id, iso)).get(); if (sn.exists && (!d || (sn.data().updated||0) >= (d.updated||0))) d = sn.data(); } catch(e) {} }
+  return d;
+}
+async function renderWeek(){
+  const days = [0,1,2,3,4].map(i => addD(wkStart, i)), tot = {};
+  $("wkDate").value = isoOf(wkStart);
+  const recs = await Promise.all(days.map(dt => dayData(isoOf(dt))));
+  let rec_n = 0, absT = 0, lateT = 0, incT = 0;
+  const rowsHtml = days.map((dt,k) => {
+    const d = recs[k], th = "border:1px solid #dbe5ee;padding:6px;vertical-align:top;font-size:13px";
+    if (!d) return `<tr><td style="${th};white-space:nowrap"><b>${esc(shortD(dt))}</b></td><td style="${th};color:#7a8aa0" colspan="2">No record</td></tr>`;
+    rec_n++;
+    const nm = (d.names && d.names.length) ? d.names : NAMES, s = d.s || {}, t = d.t || {};
+    const by = k2 => nm.map((n,i) => s[i] === k2 ? n + (k2 === "L" && t[i] ? " (" + t[i] + ")" : "") : null).filter(Boolean);
+    const A = by("A"), L = by("L"), E = by("E"), here = nm.length - A.length - L.length - E.length;
+    nm.forEach((n,i) => { const v = s[i]; if (v === "A" || v === "L" || v === "E") { tot[n] = tot[n] || {A:0,L:0,E:0}; tot[n][v]++; } });
+    absT += A.length; lateT += L.length; incT += (d.inc || []).length;
+    const ls = d.lesson || {}, lessonLines = LESSON_LABELS.filter(([key]) => ls[key]).map(([key,l]) => `<div><b>${l}:</b> ${esc(ls[key])}</div>`).join("") || `<span style="color:#7a8aa0">No lesson logged</span>`;
+    const inc = (d.inc || []).map(x => { const who = +x.who < 0 ? "Whole class" : (nm[+x.who] || ""); const kk = (KIND[x.kind] || KIND.other).l; return `<div style="margin-top:4px"><b>${esc(who)}</b> - ${esc(kk)}${x.text ? ": " + esc(x.text) : ""}${x.action ? " (Action: " + esc(x.action) + ")" : ""}</div>`; }).join("");
+    return `<tr><td style="${th};white-space:nowrap"><b>${esc(shortD(dt))}</b></td><td style="${th}">${lessonLines}${inc ? `<div style="margin-top:6px;border-top:1px dashed #dbe5ee;padding-top:4px"><b>Incidents</b>${inc}</div>` : ""}</td><td style="${th}">Here ${here + L.length}/${nm.length}${A.length ? `<div style="color:#b3261e"><b>Absent:</b> ${esc(A.join(", "))}</div>` : ""}${L.length ? `<div><b>Late:</b> ${esc(L.join(", "))}</div>` : ""}${E.length ? `<div><b>Leave:</b> ${esc(E.join(", "))}</div>` : ""}</td></tr>`;
+  }).join("");
+  const stud = Object.entries(tot).sort((a,b) => (b[1].A*3 + b[1].L + b[1].E) - (a[1].A*3 + a[1].L + a[1].E));
+  const th2 = "border:1px solid #dbe5ee;padding:6px;font-size:13px";
+  $("wkSheet").innerHTML = `<div class="brand" style="margin-bottom:12px"><img class="logo" src="${LOGO}" alt="Pattanawit School logo" style="box-shadow:0 0 0 1px #dbe5ee"><div><h2 style="margin:0">Weekly Report — Class ${esc(CLS.name)}</h2><div class="meta" style="margin:4px 0 0">Pattanawit School · ${esc(shortD(days[0]))} – ${esc(shortD(days[4]))} ${days[4].getFullYear()}</div></div></div>
+    <div class="sum"><div><b>${rec_n}/5</b>Days recorded</div><div><b>${absT}</b>Absences</div><div><b>${lateT}</b>Late</div><div><b>${incT}</b>Incidents</div></div>
+    <table style="width:100%;border-collapse:collapse;margin-top:10px"><thead><tr style="background:#f3f6f9"><th style="${th2};text-align:left">Day</th><th style="${th2};text-align:left">Lesson</th><th style="${th2};text-align:left">Attendance</th></tr></thead><tbody>${rowsHtml}</tbody></table>
+    ${stud.length ? `<h3 class="rh">Students to follow up</h3><table style="width:100%;border-collapse:collapse"><thead><tr style="background:#f3f6f9"><th style="${th2};text-align:left">Student</th><th style="${th2}">Absent</th><th style="${th2}">Late</th><th style="${th2}">Leave</th></tr></thead><tbody>${stud.map(([n,v]) => `<tr><td style="${th2}">${esc(n)}</td><td style="${th2};text-align:center">${v.A || ""}</td><td style="${th2};text-align:center">${v.L || ""}</td><td style="${th2};text-align:center">${v.E || ""}</td></tr>`).join("")}</tbody></table>` : ""}
+    <div class="chk" style="margin-top:14px">${esc(FOOT)}</div><div class="sig">Signature: ______________________</div>`;
+}
+$("wkBtn").addEventListener("click", () => { wkStart = mondayOf(date); $("wkMsg").textContent = ""; $("wk").style.display = "block"; renderWeek(); });
+$("wkBack").addEventListener("click", () => { $("wk").style.display = "none"; });
+$("wkPrev").addEventListener("click", () => { wkStart = addD(wkStart, -7); renderWeek(); });
+$("wkNext").addEventListener("click", () => { wkStart = addD(wkStart, 7); renderWeek(); });
+$("wkDate").addEventListener("change", () => { if ($("wkDate").value) { wkStart = mondayOf($("wkDate").value); renderWeek(); } });
+async function wkCanvas(){ if (!window.html2canvas) throw new Error("no canvas"); return await html2canvas($("wkSheet"), {backgroundColor:"#ffffff", scale:2, useCORS:true, logging:false, onclone: d => { d.getElementById("wkSheet").style.padding = "20px 16px"; }}); }
+const wkName = () => fileBase().replace(" Attendance","") + " Weekly " + isoOf(wkStart);
+async function wkSave(make, name, done){ if (!downloads) { $("wkMsg").textContent = "Saving is not available here."; return; } $("wkMsg").textContent = "Working…"; try { await downloads.save({filename: name, data: await make()}); $("wkMsg").textContent = done; } catch(e) { $("wkMsg").textContent = "Could not save. Try again."; } }
+const wkPng = async () => { const cv = await wkCanvas(); return await new Promise(res => cv.toBlob(res, "image/png")); };
+const wkPdfBlob = async () => {
+  const cv = await wkCanvas(), { jsPDF } = window.jspdf, doc = new jsPDF({unit:"mm", format:"a4"});
+  const W = 190, pageH = 277, pxPer = cv.width / W, sliceH = Math.floor(pageH * pxPer);
+  for (let y = 0, p = 0; y < cv.height; y += sliceH, p++) {
+    const h = Math.min(sliceH, cv.height - y), part = document.createElement("canvas"); part.width = cv.width; part.height = h;
+    part.getContext("2d").drawImage(cv, 0, y, cv.width, h, 0, 0, cv.width, h);
+    if (p) doc.addPage(); doc.addImage(part.toDataURL("image/jpeg", 0.92), "JPEG", 10, 10, W, h / pxPer);
+  }
+  return doc.output("blob");
+};
+$("wkPdf").addEventListener("click", () => wkSave(wkPdfBlob, wkName() + ".pdf", "PDF saved."));
+$("wkImg").addEventListener("click", () => wkSave(wkPng, wkName() + ".png", "Image saved."));
+$("wkShare").addEventListener("click", async () => {
+  if (!window.claude && navigator.canShare) { try { const bl = await wkPng(), f = new File([bl], wkName() + ".png", {type:"image/png"}); if (navigator.canShare({files:[f]})) { await navigator.share({files:[f]}); return; } } catch(e) { if (e && e.name === "AbortError") return; } }
+  wkSave(wkPng, wkName() + ".png", "Image saved. Send it from your gallery.");
 });
 let deferred = null;
 window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); deferred = e; $("instBtn").hidden = false; });
