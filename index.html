@@ -72,7 +72,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--or);outline-off
 .state{font-size:13px;color:var(--soft);margin-left:auto}
 </style>
 <header class="top"><div class="wrap">
-  <div class="row"><div class="brand"><span class="ecl"><img class="logo" id="logoTop" alt="Pattanawit School logo"></span><div><h1 id="h1">Attendance</h1><div class="sub">Pattanawit School</div></div></div>
+  <div class="row"><div class="brand"><img class="logo" id="logoTop" alt="Pattanawit School logo"><div><h1 id="h1">Attendance</h1><div class="sub">Pattanawit School</div></div></div>
   <div style="display:flex;gap:8px;align-items:center"><button id="menuBtn" class="help gearbtn" aria-label="Settings" title="Settings" aria-expanded="false"><svg class="gearic" width="44" height="44" viewBox="0 0 100 100" aria-hidden="true"><defs>
 <linearGradient id="gT" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a2f4a"/><stop offset="1" stop-color="#120d18"/></linearGradient>
 <linearGradient id="gW" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#e9e6ef"/><stop offset="1" stop-color="#b9b3c6"/></linearGradient>
@@ -83,7 +83,17 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--or);outline-off
 <path d="M66.72 46.95 L70.85 47.53 L70.85 52.47 L66.72 53.05 L65.32 57.36 L68.32 60.26 L65.42 64.25 L61.73 62.30 L58.07 64.96 L58.79 69.07 L54.10 70.60 L52.26 66.85 L47.74 66.85 L45.90 70.60 L41.21 69.07 L41.93 64.96 L38.27 62.30 L34.58 64.25 L31.68 60.26 L34.68 57.36 L33.28 53.05 L29.15 52.47 L29.15 47.53 L33.28 46.95 L34.68 42.64 L31.68 39.74 L34.58 35.75 L38.27 37.70 L41.93 35.04 L41.21 30.93 L45.90 29.40 L47.74 33.15 L52.26 33.15 L54.10 29.40 L58.79 30.93 L58.07 35.04 L61.73 37.70 L65.42 35.75 L68.32 39.74 L65.32 42.64 Z" fill="url(#gG)"/><circle cx="50" cy="50" r="12" fill="#17111e"/>
 <g filter="url(#gD)"><path fill-rule="evenodd" fill="url(#gW)" d="M80.82 46.65 L87.91 47.32 L87.91 52.68 L80.82 53.35 L79.22 60.35 L85.32 64.03 L82.99 68.86 L76.31 66.39 L71.84 72.00 L75.73 77.96 L71.54 81.31 L66.59 76.19 L60.13 79.30 L61.05 86.36 L55.82 87.55 L53.59 80.79 L46.41 80.79 L44.18 87.55 L38.95 86.36 L39.87 79.30 L33.41 76.19 L28.46 81.31 L24.27 77.96 L28.16 72.00 L23.69 66.39 L17.01 68.86 L14.68 64.03 L20.78 60.35 L19.18 53.35 L12.09 52.68 L12.09 47.32 L19.18 46.65 L20.78 39.65 L14.68 35.97 L17.01 31.14 L23.69 33.61 L28.16 28.00 L24.27 22.04 L28.46 18.69 L33.41 23.81 L39.87 20.70 L38.95 13.64 L44.18 12.45 L46.41 19.21 L53.59 19.21 L55.82 12.45 L61.05 13.64 L60.13 20.70 L66.59 23.81 L71.54 18.69 L75.73 22.04 L71.84 28.00 L76.31 33.61 L82.99 31.14 L85.32 35.97 L79.22 39.65 Z M50 22 A28 28 0 1 0 50.01 22 Z"/>
 <path fill="url(#gW)" d="M48 26 h4 v20 l17 10 -2 3.4 -17 -10 -17 10 -2 -3.4 17 -10 z"/><circle cx="50" cy="50" r="5.2" fill="url(#gW)"/></g>
-<circle cx="50" cy="50" r="1.8" fill="#17111e"/></svg></button><div id="langBtn" class="lsw" role="group" aria-label="Language"><button data-l="en" aria-pressed="true">EN</button><button data-l="th" aria-pressed="false">ไทย</button></div><button id="helpBtn" hidden class="help" aria-label="How to install on your phone" title="How to install"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M12 7v7m-3-3 3 3 3-3"/></svg></button><input type="date" id="date" class="date" aria-label="Date" hidden><button id="dateBtn" class="date datebtn" aria-haspopup="dialog" aria-label="Choose date"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg><span id="dateTxt"></span></button></div></div>
+<circle cx="50" cy="50" r="1.8" fill="#17111e"/></svg></button><div id="langBtn" class="lgw"><button id="langTog" class="lgbtn" data-l="th" aria-label="Language: English. Tap for Thai" title="Language"><svg class="lgic" width="44" height="44" viewBox="0 0 100 100" aria-hidden="true"><defs>
+<linearGradient id="lgG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7a7a80"/><stop offset="1" stop-color="#16161a"/></linearGradient>
+<linearGradient id="lgD" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3a40"/><stop offset="1" stop-color="#111114"/></linearGradient>
+<linearGradient id="lgL" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#d9d9de"/></linearGradient>
+<filter id="lgS" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="1.5" stdDeviation="1.6" flood-opacity=".45"/></filter></defs>
+<rect x="1" y="1" width="98" height="98" rx="24" fill="#f4f4f6"/>
+<g fill="none" stroke="url(#lgG)" stroke-width="5.5"><circle cx="50" cy="52" r="37"/><ellipse cx="50" cy="52" rx="16" ry="37"/><path d="M13 52h74M19 33h62M19 71h62M50 15v74"/></g>
+<g filter="url(#lgS)"><path d="M18 26h30a7 7 0 0 1 7 7v15a7 7 0 0 1-7 7H34l-9 9v-9h-7a7 7 0 0 1-7-7V33a7 7 0 0 1 7-7z" fill="url(#lgD)"/>
+<text x="33" y="48" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="20" font-weight="400" fill="#fff">A</text></g>
+<g filter="url(#lgS)"><path d="M52 43h30a7 7 0 0 1 7 7v15a7 7 0 0 1-7 7h-7v9l-9-9H52a7 7 0 0 1-7-7V50a7 7 0 0 1 7-7z" fill="url(#lgL)"/>
+<text x="67" y="65" text-anchor="middle" font-family="'Noto Sans Thai',Tahoma,sans-serif" font-size="19" font-weight="500" fill="#111">ก</text></g></svg><span id="langTxt">EN</span></button></div><button id="helpBtn" hidden class="help" aria-label="How to install on your phone" title="How to install"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M12 7v7m-3-3 3 3 3-3"/></svg></button><input type="date" id="date" class="date" aria-label="Date" hidden><button id="dateBtn" class="date datebtn" aria-haspopup="dialog" aria-label="Choose date"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg><span id="dateTxt"></span></button></div></div>
   <div class="counts"><div class="tP"><i class="ti"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></i><b id="cP">18</b><span>Here</span></div><div class="tA"><i class="ti"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></i><b id="cA">0</b><span>Absent</span></div><div class="tL"><i class="ti"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></i><b id="cL">0</b><span>Late</span></div><div class="tE"><i class="ti"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></i><b id="cE">0</b><span>Leave</span></div></div>
   <div class="pct"><span id="pctTxt"></span><i><b id="pctBar"></b></i></div>
 </div></header>
@@ -874,7 +884,7 @@ new MutationObserver(ms => { if (trBusy) return; trBusy = true; try { ms.forEach
   .observe(document.body, {childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ATTRS});
 function setLang(l){ const y0 = window.scrollY, aEl = [...document.querySelectorAll(".st,.hday,.hrow,.lcard,.inc,.hsum")].find(e => e.getBoundingClientRect().bottom > 60), aTop = aEl ? aEl.getBoundingClientRect().top : 0; setLang2(l);
   const fix = () => { if (y0 < 5) window.scrollTo(0, 0); else if (aEl && aEl.isConnected) window.scrollTo(0, window.scrollY + aEl.getBoundingClientRect().top - aTop); else window.scrollTo(0, y0); }; fix(); requestAnimationFrame(fix); setTimeout(fix, 120); }
-function setLang2(l){ LANG = l; try { localStorage.setItem("lang", l); } catch(e) {} document.documentElement.lang = l; document.querySelectorAll("#langBtn button").forEach(b => b.setAttribute("aria-pressed", b.dataset.l === l));
+function setLang2(l){ LANG = l; try { localStorage.setItem("lang", l); } catch(e) {} document.documentElement.lang = l; const tg = $("langTog"); tg.dataset.l = l === "th" ? "en" : "th"; $("langTxt").textContent = l === "th" ? "ไทย" : "EN"; tg.setAttribute("aria-label", l === "th" ? "ภาษา: ไทย แตะเพื่อเปลี่ยนเป็นอังกฤษ" : "Language: English. Tap for Thai");
   trBusy = true; try { trAll(document.body); } finally { trBusy = false; } renderCounts(); if (!$("pHist").hidden) renderHist(); bkShowInfo(); dateLabel(); }
 $("langBtn").addEventListener("click", e => { const b = e.target.closest("button[data-l]"); if (b && b.dataset.l !== LANG) setLang(b.dataset.l); });
 setFoot();
@@ -1104,30 +1114,20 @@ body{background:radial-gradient(1200px 600px at 110% -10%,light-dark(#efe4fb,#2a
 @media (max-width:420px){#h1{font-size:26px;padding:3px 12px 5px}}
 @media (prefers-reduced-motion:reduce){#h1,.cal{animation:none}}
 /* ===== NEON FRAME BUTTONS ===== */
-.datebtn,.bar button,.tabs button,#addRow button{background:radial-gradient(120% 140% at 50% 0%,#123456 0%,#0b1a2e 70%)!important;color:#eaf8ff!important;border:2px solid #6fd6ff!important;border-radius:16px!important;
+.datebtn,.bar button,#addRow button{background:radial-gradient(120% 140% at 50% 0%,#123456 0%,#0b1a2e 70%)!important;color:#eaf8ff!important;border:2px solid #6fd6ff!important;border-radius:16px!important;
  box-shadow:0 0 5px rgba(79,200,255,.9),0 0 14px rgba(79,200,255,.55),inset 0 0 8px rgba(79,200,255,.35)!important;text-shadow:0 0 6px rgba(140,220,255,.7);transition:box-shadow .2s,transform .12s!important}
-.bar button:active,.tabs button:active,.datebtn:active,#addRow button:active{transform:scale(.97)!important}
+.bar button:active,.datebtn:active,#addRow button:active{transform:scale(.97)!important}
 .bar .main{border-color:#ff8fd8!important;color:#fff!important;box-shadow:0 0 5px rgba(255,110,210,.95),0 0 16px rgba(255,110,210,.6),inset 0 0 8px rgba(255,110,210,.35)!important;text-shadow:0 0 6px rgba(255,160,225,.8)}
-.tabs button .ic{color:#8fe3ff!important;filter:drop-shadow(0 0 4px rgba(120,220,255,.8))}
-.tabs button[aria-selected=true]{transform:translateY(-2px);border-color:#b8f0ff!important;box-shadow:0 0 8px #6fd6ff,0 0 24px rgba(79,200,255,.85),inset 0 0 14px rgba(79,200,255,.55)!important}
-.tabs button:not([aria-selected=true]){opacity:1}
-.tabs button,.bar button{font-weight:800!important;color:#fff!important;text-shadow:0 0 8px rgba(150,225,255,.9),0 1px 0 rgba(0,0,0,.4)!important;border-width:2.5px!important;border-color:#8fe3ff!important;
+.bar button{font-weight:800!important;color:#fff!important;text-shadow:0 0 8px rgba(150,225,255,.9),0 1px 0 rgba(0,0,0,.4)!important;border-width:2.5px!important;border-color:#8fe3ff!important;
  box-shadow:0 0 6px rgba(79,200,255,1),0 0 18px rgba(79,200,255,.75),inset 0 0 10px rgba(79,200,255,.45)!important}
 .bar .main{border-color:#ffa8e2!important;box-shadow:0 0 6px rgba(255,110,210,1),0 0 18px rgba(255,110,210,.75),inset 0 0 10px rgba(255,110,210,.45)!important;text-shadow:0 0 8px rgba(255,170,230,.9),0 1px 0 rgba(0,0,0,.4)!important}
-.tabs button .ic{color:#b8f0ff!important;stroke-width:2.4}
-.tabs button[aria-selected=true]{background:radial-gradient(120% 140% at 50% 0%,#1d5a8a 0%,#0e2a48 75%)!important;border-color:#d4f6ff!important;box-shadow:0 0 10px #7fe0ff,0 0 30px rgba(79,200,255,1),inset 0 0 16px rgba(79,200,255,.65)!important}
+
 .vbtn svg{color:#8fe3ff}
 @media (prefers-color-scheme:light){.bar .state{color:var(--soft)}}
-/* ===== LOGO ECLIPSE ===== */
-#logoTop{background:radial-gradient(circle,#000 64%,#000 100%)!important;padding:7px!important;border-radius:50%;
- box-shadow:0 0 0 2px #bdf0ff,0 0 6px 4px #6fd3ff,0 0 18px 10px rgba(40,160,255,.9),0 0 40px 18px rgba(20,120,255,.55),inset 0 0 10px 2px rgba(90,200,255,.6)!important;
- animation:eclipse 4s ease-in-out infinite}
-@keyframes eclipse{50%{box-shadow:0 0 0 2px #d6f6ff,0 0 8px 5px #8fdcff,0 0 24px 13px rgba(40,160,255,1),0 0 52px 24px rgba(20,120,255,.6),inset 0 0 12px 3px rgba(90,200,255,.7)}}
-.ecl{position:relative;display:inline-grid;place-items:center;flex:none;isolation:isolate}
-.ecl::before{content:"";position:absolute;inset:-22px;border-radius:50%;z-index:-1;background:radial-gradient(circle closest-side,rgba(190,240,255,1) 56%,rgba(70,185,255,1) 64%,rgba(30,140,255,.75) 76%,rgba(20,110,255,.3) 88%,rgba(20,110,255,0) 100%);filter:blur(2px);animation:eclp 4s ease-in-out infinite}
-@keyframes eclp{50%{transform:scale(1.06);opacity:1}0%,100%{transform:scale(1);opacity:.9}}
-@media (prefers-reduced-motion:reduce){.ecl::before{animation:none}}
-@media (prefers-reduced-motion:reduce){#logoTop{animation:none}}
+/* ===== LANGUAGE ICON ===== */
+.lgw{display:flex}.lgbtn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 12px 0 0;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.45);border-radius:14px;color:#fff;font-weight:800;font-size:15px}
+.lgbtn .lgic{display:block;border-radius:13px;filter:drop-shadow(0 4px 8px rgba(20,0,40,.35));transition:transform .3s cubic-bezier(.3,1.4,.5,1)}
+.lgbtn:active .lgic{transform:rotate(-12deg) scale(.94)}
 </style>
 </body>
 </html>
