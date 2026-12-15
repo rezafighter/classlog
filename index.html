@@ -592,7 +592,8 @@ $("upList").addEventListener("click", async e => { const b = e.target.closest("b
 
 /* CALENDAR */
 let CALM = null;
-function dateLabel(){ const [y,m,d] = date.split("-").map(Number); $("dateTxt").textContent = new Date(y, m-1, d).toLocaleDateString(LANG === "th" ? "th-TH-u-ca-gregory" : "en-GB", {weekday:"short", day:"numeric", month:"short", year:"numeric"}); }
+function dateLabel(){ const [y,m,d] = date.split("-").map(Number); $("dateTxt").textContent = new Date(y, m-1, d).toLocaleDateString(LANG === "th" ? "th-TH-u-ca-gregory" : "en-GB", innerWidth < 600 ? {weekday:"short", day:"numeric", month:"short"} : {weekday:"short", day:"numeric", month:"short", year:"numeric"}); }
+addEventListener("resize", () => { try { dateLabel(); } catch(e) {} });
 function calRender(){ const th = LANG === "th", [y, m] = CALM, first = new Date(y, m, 1), start = (first.getDay() + 6) % 7, today = isoOf(new Date());
   $("calTitle").textContent = first.toLocaleDateString(th ? "th-TH-u-ca-gregory" : "en-GB", {month:"short", year:"numeric"});
   $("calWd").innerHTML = [1,2,3,4,5,6,0].map(w => `<span>${new Date(2024, 0, 7 + w).toLocaleDateString(th ? "th-TH" : "en-GB", {weekday:"short"}).toUpperCase().replace(".","")}</span>`).join("");
@@ -1203,6 +1204,15 @@ body{background:radial-gradient(1200px 600px at 110% -10%,light-dark(#efe4fb,#2a
 .pfimg{width:100%;height:100%;border-radius:50%;overflow:hidden;display:grid;place-items:center}.pfimg img{width:100%;height:100%;object-fit:cover;display:block}
 .pfcam{position:absolute;right:-2px;bottom:-2px;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:#7b3fc0;color:#fff;border:3px solid #fff}
 .pflink{background:none;border:0;color:#b3261e;font-size:15px;min-height:40px;box-shadow:none}
+
+/* ===== BIGGER LOGO + AVATAR ===== */
+@media (max-width:759px){.top .row>div:has(#profChip){flex:1 1 auto}}
+.top .logo{width:80px;height:80px;padding:6px}
+.pavbtn,.pav{width:72px;height:72px}.pav i{font-size:30px}.pav svg{width:32px;height:32px}
+@media (min-width:760px){.top .logo{width:100px;height:100px;padding:7px}.pavbtn,.pav{width:84px;height:84px}}
+@media (max-width:360px){.top .logo{width:66px;height:66px}.pavbtn,.pav{width:62px;height:62px}}
+@media (max-width:600px){.datebtn{padding-left:10px!important;padding-right:10px!important;gap:6px!important;font-size:15px!important;min-width:0;white-space:nowrap}.lgbtn{padding-left:9px!important;padding-right:9px!important}}
+@media (max-height:500px) and (orientation:landscape){.top .logo{width:52px;height:52px}.pavbtn,.pav{width:52px;height:52px}}
 
 </style>
 </body>
