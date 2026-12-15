@@ -22,6 +22,11 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--or);outline-off
 .wrap{max-width:720px;margin:0 auto;padding:0 16px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<style>
+.hs{display:grid;grid-template-columns:1fr auto;gap:4px 10px;font-size:14px;margin:6px 0 14px}
+.hs b{font-weight:600}.hday{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:10px 12px;margin:8px 0;font-size:14px;line-height:1.5;cursor:pointer}
+.hday h4{margin:0 0 4px;font-size:15px}.hday .A{color:#c0392b;font-weight:600}.hday .L{color:#b9770e;font-weight:600}.hday .E{color:#2e6da4;font-weight:600}
+</style>
 </head>
 <body>
 <style>
@@ -37,7 +42,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--or);outline-off
 .counts b{display:block;font:700 30px/1.1 Outfit,sans-serif}
 .counts span{font-size:13px}
 .bar{display:flex;gap:8px;flex-wrap:wrap;padding:14px 0;align-items:center}
-.tabs{position:sticky;top:0;z-index:3;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:8px 0;background:var(--bg)}
+.tabs{position:sticky;top:0;z-index:3;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:8px 0;background:var(--bg)}
 .tabs button{background:var(--card);color:var(--ink);border:1px solid var(--line);padding:0 6px;font-size:15px}
 .tabs button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .tabs .cnt{font-weight:500;opacity:.8}
@@ -51,7 +56,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--or);outline-off
   <div class="counts"><div><b id="cP">18</b><span>Here</span></div><div><b id="cA">0</b><span>Absent</span></div><div><b id="cL">0</b><span>Late</span></div><div><b id="cE">0</b><span>Leave</span></div></div>
 </div></header>
 <div class="wrap"><div class="bar"><select id="cls" aria-label="Class" hidden></select><button id="sumBtn" hidden>All classes</button><button id="manBtn">Class setup</button><button id="allBtn">All present</button><button id="repBtn" class="main">Report</button><span class="state" id="saveState">Loading…</span></div>
-<div class="tabs" role="tablist"><button role="tab" data-tab="pAtt" aria-selected="true">Attendance</button><button role="tab" data-tab="pLesson" aria-selected="false">Lesson</button><button role="tab" data-tab="pInc" aria-selected="false">Incidents <span class="cnt" id="incCnt"></span></button></div></div>
+<div class="tabs" role="tablist"><button role="tab" data-tab="pAtt" aria-selected="true">Attendance</button><button role="tab" data-tab="pLesson" aria-selected="false">Lesson</button><button role="tab" data-tab="pInc" aria-selected="false">Incidents <span class="cnt" id="incCnt"></span></button><button role="tab" data-tab="pHist" aria-selected="false">History</button></div></div>
 
 <style>
 [hidden]{display:none!important}
@@ -94,6 +99,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--or);outline-off
   <div id="lessonList"></div>
   <button id="lAdd" class="main" style="margin:8px 0 24px">+ Add lesson</button>
 </section>
+<section class="sec" id="pHist" hidden aria-label="Attendance history"><h2>Last 30 days</h2><div id="histBody"></div></section>
 <section class="sec" id="pInc" hidden aria-label="Incidents"><h2>Incidents</h2>
   <div class="two"><label>Student<select id="iWho"></select></label><label>What happened<select id="iKind"></select></label></div>
   <label>Details<input id="iText" placeholder="Short description"></label>
@@ -232,8 +238,8 @@ const whoName = w => +w < 0 ? "Whole class" : NAMES[+w] || "";
 document.querySelector(".tabs").addEventListener("click", e => {
   const b = e.target.closest("button[data-tab]"); if (!b) return;
   document.querySelectorAll(".tabs button").forEach(x => x.setAttribute("aria-selected", x === b));
-  ["pAtt","pLesson","pInc"].forEach(id => $(id).hidden = id !== b.dataset.tab);
-  $("allBtn").hidden = b.dataset.tab !== "pAtt"; $("addRow").hidden = b.dataset.tab !== "pAtt"; window.scrollTo({top: 0});
+  ["pAtt","pLesson","pInc","pHist"].forEach(id => $(id).hidden = id !== b.dataset.tab);
+  $("allBtn").hidden = b.dataset.tab !== "pAtt"; $("addRow").hidden = b.dataset.tab !== "pAtt"; if (b.dataset.tab === "pHist") renderHist(); window.scrollTo({top: 0});
 });
 function renderInc(){
   $("incCnt").textContent = rec.inc.length ? "(" + rec.inc.length + ")" : "";
@@ -302,6 +308,24 @@ function save(){
     else $("saveState").textContent = "Saved on this phone";
   }); }, 600);
 }
+
+
+/* HISTORY */
+function renderHist(){
+  const rows = [], tot = {}, today = new Date(); const lim = isoOf(new Date(today.getFullYear(), today.getMonth(), today.getDate()-29));
+  for (let i = 0; i < 30; i++) { const d = isoOf(new Date(today.getFullYear(), today.getMonth(), today.getDate()-i)), x = lsGet(lk(d)) || (CLS.id === "P6-1" ? lsGet("p61-"+d) : null); if (!x || !x.s) continue;
+    const nm = x.names || NAMES, A = [], L = [], E = [];
+    Object.keys(x.s).forEach(i2 => { const v = x.s[i2], n = nm[i2]; if (!n) return; const t = tot[n] || (tot[n] = {A:0,L:0,E:0}); if (v === "A") { A.push(n); t.A++; } else if (v === "L") { L.push(n + (x.t && x.t[i2] ? " (" + x.t[i2] + ")" : "")); t.L++; } else if (v === "E") { E.push(n); t.E++; } });
+    rows.push({d, A, L, E, any: !!(A.length || L.length || E.length)}); }
+  if (!rows.length) { $("histBody").innerHTML = '<div class="empty">No saved days yet. Days you mark on this phone will show here.</div>'; return; }
+  const sum = Object.entries(tot).filter(([,t]) => t.A || t.L || t.E).sort((a,b) => b[1].A - a[1].A || b[1].L - a[1].L);
+  const dn = d => new Date(d + "T12:00:00").toLocaleDateString("en-GB", {weekday:"short", day:"numeric", month:"short"});
+  const line = (k, w, a) => a.length ? `<div><span class="${k}">${w}:</span> ${a.map(esc).join(", ")}</div>` : "";
+  $("histBody").innerHTML = `<p class="empty">${rows.length} day${rows.length>1?"s":""} saved. Tap a day to open it.</p>` +
+    (sum.length ? `<h3 class="rh">Totals</h3><div class="hs">${sum.map(([n,t]) => `<span>${esc(n)}</span><b>${t.A} absent${t.L ? " · " + t.L + " late" : ""}${t.E ? " · " + t.E + " leave" : ""}</b>`).join("")}</div>` : `<p>No absences or late arrivals in these days.</p>`) +
+    `<h3 class="rh">By day</h3>` + rows.map(r => `<div class="hday" data-d="${r.d}"><h4>${dn(r.d)}</h4>${r.any ? line("A","Absent",r.A) + line("L","Late",r.L) + line("E","Leave",r.E) : "Everyone here"}</div>`).join("");
+}
+$("histBody").addEventListener("click", e => { const h = e.target.closest(".hday"); if (!h) return; date = h.dataset.d; $("date").value = date; load(); document.querySelector('.tabs button[data-tab="pAtt"]').click(); });
 
 /* REPORT */
 const LESSON_LABELS = [["subject","Subject"],["topic","Topic"],["act","Activity"],["resource","Resources"],["assess","Assessment"]];
