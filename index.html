@@ -568,7 +568,9 @@ new MutationObserver(ms => { if (trBusy) return; trBusy = true; try { ms.forEach
   else if (m.type === "attributes") doAttrs(m.target);
   else m.addedNodes.forEach(n => { if (n.nodeType === 3) doText(n, true); else if (n.nodeType === 1) trAll(n); }); }); } finally { trBusy = false; } })
   .observe(document.body, {childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ATTRS});
-function setLang(l){ LANG = l; try { localStorage.setItem("lang", l); } catch(e) {} document.documentElement.lang = l; $("langBtn").textContent = l === "th" ? "EN" : "ไทย";
+function setLang(l){ const y0 = window.scrollY, aEl = [...document.querySelectorAll(".st,.hday,.hrow,.lcard,.inc,.hsum")].find(e => e.getBoundingClientRect().bottom > 60), aTop = aEl ? aEl.getBoundingClientRect().top : 0; setLang2(l);
+  const fix = () => { if (aEl && aEl.isConnected) window.scrollTo(0, window.scrollY + aEl.getBoundingClientRect().top - aTop); else window.scrollTo(0, y0); }; fix(); requestAnimationFrame(fix); setTimeout(fix, 120); }
+function setLang2(l){ LANG = l; try { localStorage.setItem("lang", l); } catch(e) {} document.documentElement.lang = l; $("langBtn").textContent = l === "th" ? "EN" : "ไทย";
   trBusy = true; try { trAll(document.body); } finally { trBusy = false; } renderCounts(); if (!$("pHist").hidden) renderHist(); }
 $("langBtn").addEventListener("click", () => setLang(LANG === "th" ? "en" : "th"));
 setFoot();
