@@ -31,6 +31,9 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--or);outline-off
 .hrow{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}.hrow .hn{font-weight:600}.hrow .hp{font-weight:700}.hrow .hbar{grid-column:1/3;height:6px;border-radius:99px;background:var(--line);overflow:hidden}.hrow .hbar i{display:block;height:100%;border-radius:99px}.hrow .hd{grid-column:1/3;color:var(--soft);font-size:13px}
 .g{background:#1f8a4c}.y{background:#d9941a}.r{background:#c0392b}.note{font-size:12.5px;color:var(--soft);margin:10px 0}
 .help{min-width:44px}
+.bk{margin-top:18px}.bkrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.bkrow button{background:var(--card);color:var(--ink);border:1px solid var(--line)}.bkrow .main{background:var(--or);color:#fff;border:0}
+.rsask{margin-top:12px;border:1px solid #b3261e;border-radius:12px;padding:10px 12px;font-size:14px}.rsask p{margin:0}.rsask .main{background:#b3261e}
+.bkwarn{display:flex;gap:10px;align-items:center;justify-content:space-between;background:light-dark(#fff4d6,#3a2c0c);color:var(--ink);border-radius:12px;padding:8px 8px 8px 12px;font-size:14px;margin-bottom:6px}.bkwarn[hidden]{display:none}.bkwarn button{min-height:36px;background:var(--or);color:#fff;font-size:14px}
 .lsw{display:flex;border:1px solid rgba(255,255,255,.55);border-radius:999px;padding:3px;gap:2px;background:rgba(255,255,255,.12)}.lsw button{min-height:36px;min-width:44px;padding:0 10px;background:transparent;color:#fff;font-size:14px;font-weight:700}.lsw button[aria-pressed=true]{background:#fff;color:#6b2c91}
 .cr{display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center;justify-content:center;text-align:center;color:var(--soft);font-size:12.5px;padding:18px 16px 28px}
 .tabs button{font-size:14px}
@@ -65,6 +68,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--or);outline-off
   <div class="pct"><span id="pctTxt"></span><i><b id="pctBar"></b></i></div>
 </div></header>
 <div class="wrap"><div class="bar"><select id="cls" aria-label="Class" hidden></select><button id="sumBtn" hidden>All classes</button><button id="manBtn">Class setup</button><button id="allBtn">All present</button><button id="repBtn" class="main">Report</button><span class="state" id="saveState">Loading…</span></div>
+<div id="bkWarn" class="bkwarn" hidden><span id="bkWarnTxt">No backup for over a week.</span><button id="bkWarnBtn">Back up now</button></div>
 <div class="tabs" role="tablist"><button role="tab" data-tab="pAtt" aria-selected="true">Attendance</button><button role="tab" data-tab="pLesson" aria-selected="false">Lesson</button><button role="tab" data-tab="pInc" aria-selected="false">Incidents <span class="cnt" id="incCnt"></span></button><button role="tab" data-tab="pHist" aria-selected="false">History</button></div></div>
 
 <style>
@@ -117,6 +121,12 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--or);outline-off
   <div id="incList"></div>
 </section>
 <div style="height:24px"></div></main>
+<div class="wrap"><section class="sec bk" id="bkBox" aria-label="Backup"><h2>Backup</h2>
+<p class="empty" id="bkInfo">Save a copy of all your records to Google Drive, so nothing is lost if this phone is changed or cleared.</p>
+<div class="bkrow"><button id="bkBtn" class="main">Back up now</button><button id="rsBtn">Restore from file</button></div>
+<input type="file" id="rsFile" accept=".json,application/json" hidden>
+<div id="rsAsk" hidden class="rsask"><p id="rsTxt"></p><div class="bkrow"><button id="rsYes" class="main">Replace my records</button><button id="rsNo">Cancel</button></div></div>
+<p class="empty" id="bkMsg" aria-live="polite"></p></section></div>
 <footer class="cr"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M15 9.5a4 4 0 1 0 0 5"/></svg><span>2026 Reza Razavi</span><span>·</span><span>This app was built by Reza.</span></footer>
 
 <style>
@@ -293,7 +303,7 @@ $("date").addEventListener("change", () => { const v = $("date").value; if (v) {
 const lk = (d, c) => "c-" + (c || CLS.id) + "-" + d, dk = (c, d) => "days/" + c + "_" + d;
 function lsGet(k){ try { return JSON.parse(localStorage.getItem(k)); } catch(e) { return null; } }
 function lsSet(k,v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e) {} }
-function load(){
+function load(){ try { bkShowInfo(); } catch(e) {}
   const local = lsGet(lk(date)) || (CLS.id === "P6-1" ? lsGet("p61-"+date) : null);
   rec = local ? fromData(local) : blank(); loaded = true; render();
   $("saveState").textContent = db ? "Checking online…" : "Saved on this phone";
@@ -345,6 +355,41 @@ function renderHist(){
   $("histTitle").textContent = th ? "30 วันที่ผ่านมา" : "Last 30 days";
 }
 $("histBody").addEventListener("click", e => { const h = e.target.closest(".hday"); if (!h) return; date = h.dataset.d; $("date").value = date; load(); document.querySelector('.tabs button[data-tab="pAtt"]').click(); });
+
+
+/* BACKUP */
+const BK_KEYS = k => k === "cfg" || k === "lastCls" || k === "lang" || k.startsWith("c-") || k.startsWith("p61-");
+function bkData(){ const data = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (BK_KEYS(k)) data[k] = localStorage.getItem(k); } return {app: "classlog", v: 1, made: new Date().toISOString(), data}; }
+const bkDays = () => Object.keys(bkData().data).filter(k => k.startsWith("c-") || k.startsWith("p61-")).length;
+const th_ = (e, t) => LANG === "th" ? t : e;
+function bkShowInfo(){ let last = null; try { last = Number(localStorage.getItem("lastBackup")) || null; } catch(e) {}
+  const n = bkDays(), old = !last || Date.now() - last > 7 * 864e5;
+  $("bkMsg").textContent = last ? th_("Last backup: ", "สำรองล่าสุด: ") + new Date(last).toLocaleDateString(LANG === "th" ? "th-TH-u-ca-gregory" : "en-GB", {day:"numeric", month:"short", year:"numeric"}) : th_("No backup yet.", "ยังไม่เคยสำรองข้อมูล");
+  $("bkWarn").hidden = !(n >= 2 && old);
+  $("bkWarnTxt").textContent = last ? th_("No backup for over a week.", "ไม่ได้สำรองข้อมูลมากกว่า 1 สัปดาห์") : th_("Your records are not backed up yet.", "ยังไม่ได้สำรองข้อมูล"); }
+async function doBackup(){
+  const name = "ClassLog-backup-" + isoOf(new Date()) + ".json", blob = new Blob([JSON.stringify(bkData())], {type: "application/json"});
+  const ok = () => { try { localStorage.setItem("lastBackup", String(Date.now())); } catch(e) {} bkShowInfo(); };
+  try { const f = new File([blob], name, {type: "application/json"});
+    if (navigator.canShare && navigator.canShare({files: [f]})) { await navigator.share({files: [f], title: name}); ok(); $("bkMsg").textContent = th_("Backup sent. Choose Drive to keep it in Google Drive.", "ส่งไฟล์สำรองแล้ว เลือก Drive เพื่อเก็บใน Google Drive"); return; } }
+  catch(e) { if (e && e.name === "AbortError") { $("bkMsg").textContent = th_("Backup cancelled.", "ยกเลิกการสำรองข้อมูล"); return; } }
+  try { if (!downloads) throw 0; await downloads.save({filename: name, data: blob}); ok(); $("bkMsg").textContent = th_("Backup saved to Downloads: ", "บันทึกไฟล์สำรองในโฟลเดอร์ Download: ") + name; }
+  catch(e) { $("bkMsg").textContent = th_("The backup was not saved. Try again.", "บันทึกไม่สำเร็จ ลองอีกครั้ง"); } }
+$("bkBtn").addEventListener("click", doBackup); $("bkWarnBtn").addEventListener("click", doBackup);
+let rsPending = null;
+$("rsBtn").addEventListener("click", () => { $("rsFile").value = ""; $("rsFile").click(); });
+$("rsFile").addEventListener("change", async () => { const f = $("rsFile").files[0]; if (!f) return;
+  try { const j = JSON.parse(await f.text()); if (!j || j.app !== "classlog" || typeof j.data !== "object") throw 0;
+    rsPending = j; const n = Object.keys(j.data).filter(k => k.startsWith("c-") || k.startsWith("p61-")).length;
+    $("rsTxt").textContent = th_("This file has " + n + " saved days (made " + (j.made || "").slice(0,10) + "). Restoring replaces the records on this phone.", "ไฟล์นี้มีข้อมูล " + n + " วัน (สร้างเมื่อ " + (j.made || "").slice(0,10) + ") การกู้คืนจะแทนที่ข้อมูลในเครื่องนี้");
+    $("rsAsk").hidden = false; $("rsAsk").scrollIntoView({block: "center"}); }
+  catch(e) { $("bkMsg").textContent = th_("This is not a Class Log backup file.", "ไฟล์นี้ไม่ใช่ไฟล์สำรองของแอปนี้"); } });
+$("rsNo").addEventListener("click", () => { rsPending = null; $("rsAsk").hidden = true; });
+$("rsYes").addEventListener("click", () => { if (!rsPending) return; try {
+    const del = []; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (BK_KEYS(k)) del.push(k); } del.forEach(k => localStorage.removeItem(k));
+    Object.entries(rsPending.data).forEach(([k, v]) => { if (BK_KEYS(k) && typeof v === "string") localStorage.setItem(k, v); });
+    localStorage.setItem("lastBackup", String(Date.now())); location.reload(); }
+  catch(e) { $("bkMsg").textContent = th_("Restore failed. Try again.", "กู้คืนไม่สำเร็จ ลองอีกครั้ง"); } });
 
 /* REPORT */
 const LESSON_LABELS = [["subject","Subject"],["topic","Topic"],["act","Activity"],["resource","Resources"],["assess","Assessment"]];
@@ -552,7 +597,7 @@ $("sumBack").addEventListener("click", () => { $("sum").style.display = "none"; 
 { const c = lsGet("cfg"); applyCfg(c); const last = localStorage.getItem("lastCls"); try { const l = JSON.parse(last); CLS = CLASSES.find(x => x.id === l) || CLASSES[CLASSES.length-1]; } catch(e) { CLS = CLASSES[CLASSES.length-1]; } NAMES = CLS.names; fillCls(); }
 
 /* LANGUAGE */
-const TH = {"This app was built by Reza.": "แอปนี้สร้างโดยเรซา (Reza)", "Here": "มาเรียน", "Absent": "ขาด", "Late": "มาสาย", "Leave": "ลา", "All classes": "ทุกห้อง", "Class setup": "ตั้งค่าห้องเรียน", "All present": "มาครบทุกคน", "Report": "รายงาน", "Saved on this phone": "บันทึกในเครื่องนี้แล้ว", "Saving…": "กำลังบันทึก…", "Saved online": "บันทึกออนไลน์แล้ว", "Saved on this phone only": "บันทึกในเครื่องนี้เท่านั้น", "Loading…": "กำลังโหลด…", "Attendance": "เช็คชื่อ", "Lesson": "การสอน", "Incidents": "เหตุการณ์", "History": "ประวัติ", "No students yet. Tap \"Class setup\" and add the names.": "ยังไม่มีนักเรียน แตะ \"ตั้งค่าห้องเรียน\" แล้วเพิ่มรายชื่อ", "Add student": "เพิ่มนักเรียน", "Lessons today": "คาบสอนวันนี้", "Tap \"Add lesson\" for each lesson you teach today.": "แตะ \"เพิ่มคาบสอน\" สำหรับแต่ละคาบที่สอนวันนี้", "+ Add lesson": "+ เพิ่มคาบสอน", "Student": "นักเรียน", "Whole class": "ทั้งห้อง", "What happened": "เกิดอะไรขึ้น", "Excellent behaviour": "พฤติกรรมดีเยี่ยม", "Helped others": "ช่วยเหลือเพื่อน", "Not listening / noisy": "ไม่ตั้งใจฟัง / เสียงดัง", "Disrupting class": "รบกวนการเรียน", "Disrespectful": "ไม่สุภาพ", "Fighting / rough play": "ทะเลาะ / เล่นรุนแรง", "Unsafe behaviour": "พฤติกรรมไม่ปลอดภัย", "Injury / first aid": "บาดเจ็บ / ปฐมพยาบาล", "Other": "อื่น ๆ", "Details": "รายละเอียด", "Action taken": "การดำเนินการ", "Add incident": "บันทึกเหตุการณ์", "No incidents today.": "วันนี้ไม่มีเหตุการณ์", "Install on your phone": "ติดตั้งบนมือถือ", "1. Open this page in Chrome.": "1. เปิดหน้านี้ใน Chrome", "2. Tap the menu": "2. แตะเมนู", "(top right).": "(มุมขวาบน)", "3. Tap": "3. แตะ", "Install app": "ติดตั้งแอป", "or": "หรือ", "Add to Home screen": "เพิ่มลงหน้าจอหลัก", "4. Tap": "4. แตะ", "Install": "ติดตั้ง", ". The icon appears on your Home screen.": ". ไอคอนจะแสดงบนหน้าจอหลัก", "1. Open this page in Safari.": "1. เปิดหน้านี้ใน Safari", "2. Tap the Share button.": "2. แตะปุ่มแชร์", "Add to Home Screen": "เพิ่มลงหน้าจอโฮม", ", then": ", แล้วแตะ", "Add": "เพิ่ม", "Good to know": "ควรรู้", "Your class list and records stay on your own phone. Nobody else can see them. After the first visit it also works without internet.": "รายชื่อและบันทึกทั้งหมดเก็บอยู่ในมือถือของคุณเอง คนอื่นมองไม่เห็น หลังเปิดครั้งแรกแล้วใช้งานได้แม้ไม่มีอินเทอร์เน็ต", "Install now": "ติดตั้งเลย", "Close": "ปิด", "Back": "กลับ", "Class name (example: P.3/2)": "ชื่อห้อง (เช่น ป.3/2)", "Your name (shown at the end of the report)": "ชื่อของคุณ (แสดงท้ายรายงาน)", "Students (one name per line)": "รายชื่อนักเรียน (หนึ่งชื่อต่อบรรทัด)", "Cancel": "ยกเลิก", "Save": "บันทึก", "Download PDF": "ดาวน์โหลด PDF", "Save image": "บันทึกรูปภาพ", "Share to LINE": "แชร์ไปที่ LINE", "How to install on your phone": "วิธีติดตั้งบนมือถือ", "How to install": "วิธีติดตั้ง", "Date": "วันที่", "Class": "ห้องเรียน", "New student name": "ชื่อนักเรียนใหม่", "Lesson log": "บันทึกการสอน", "Attendance history": "ประวัติการเข้าเรียน", "Short description": "คำอธิบายสั้น ๆ", "e.g. Warning given, talked to student, first aid": "เช่น ตักเตือน คุยกับนักเรียน ปฐมพยาบาล", "Edit classes": "แก้ไขห้องเรียน", "Teacher name": "ชื่อครู", "Language": "ภาษา", "Note": "หมายเหตุ", "Period / time": "คาบ / เวลา", "Subject": "วิชา", "Topic": "หัวข้อ", "Activity": "กิจกรรม", "Resources": "อุปกรณ์ / สื่อ", "Assessment": "การประเมินผล", "e.g. Period 1, 08:30-09:20": "เช่น คาบ 1, 08:30-09:20", "e.g. Physical Education": "เช่น พลศึกษา", "e.g. Football: passing": "เช่น ฟุตบอล: การส่งบอล", "e.g. Warm-up, passing drills, small game": "เช่น วอร์มอัพ ฝึกส่งบอล เกมย่อย", "e.g. 10 footballs, cones, bibs": "เช่น ลูกฟุตบอล 10 ลูก กรวย เสื้อเอี๊ยม", "e.g. Observation: most passed accurately": "เช่น สังเกต: ส่วนใหญ่ส่งได้แม่นยำ", "Remove": "ลบ", "Tap again to remove": "แตะอีกครั้งเพื่อลบ", "Remove incident": "ลบเหตุการณ์"};
+const TH = {"Backup": "สำรองข้อมูล", "Back up now": "สำรองข้อมูลตอนนี้", "Restore from file": "กู้คืนจากไฟล์", "Replace my records": "แทนที่ข้อมูลของฉัน", "Save a copy of all your records to Google Drive, so nothing is lost if this phone is changed or cleared.": "เก็บสำเนาข้อมูลทั้งหมดไว้ใน Google Drive เพื่อไม่ให้ข้อมูลหายเมื่อเปลี่ยนหรือล้างเครื่อง", "This app was built by Reza.": "แอปนี้สร้างโดยเรซา (Reza)", "Here": "มาเรียน", "Absent": "ขาด", "Late": "มาสาย", "Leave": "ลา", "All classes": "ทุกห้อง", "Class setup": "ตั้งค่าห้องเรียน", "All present": "มาครบทุกคน", "Report": "รายงาน", "Saved on this phone": "บันทึกในเครื่องนี้แล้ว", "Saving…": "กำลังบันทึก…", "Saved online": "บันทึกออนไลน์แล้ว", "Saved on this phone only": "บันทึกในเครื่องนี้เท่านั้น", "Loading…": "กำลังโหลด…", "Attendance": "เช็คชื่อ", "Lesson": "การสอน", "Incidents": "เหตุการณ์", "History": "ประวัติ", "No students yet. Tap \"Class setup\" and add the names.": "ยังไม่มีนักเรียน แตะ \"ตั้งค่าห้องเรียน\" แล้วเพิ่มรายชื่อ", "Add student": "เพิ่มนักเรียน", "Lessons today": "คาบสอนวันนี้", "Tap \"Add lesson\" for each lesson you teach today.": "แตะ \"เพิ่มคาบสอน\" สำหรับแต่ละคาบที่สอนวันนี้", "+ Add lesson": "+ เพิ่มคาบสอน", "Student": "นักเรียน", "Whole class": "ทั้งห้อง", "What happened": "เกิดอะไรขึ้น", "Excellent behaviour": "พฤติกรรมดีเยี่ยม", "Helped others": "ช่วยเหลือเพื่อน", "Not listening / noisy": "ไม่ตั้งใจฟัง / เสียงดัง", "Disrupting class": "รบกวนการเรียน", "Disrespectful": "ไม่สุภาพ", "Fighting / rough play": "ทะเลาะ / เล่นรุนแรง", "Unsafe behaviour": "พฤติกรรมไม่ปลอดภัย", "Injury / first aid": "บาดเจ็บ / ปฐมพยาบาล", "Other": "อื่น ๆ", "Details": "รายละเอียด", "Action taken": "การดำเนินการ", "Add incident": "บันทึกเหตุการณ์", "No incidents today.": "วันนี้ไม่มีเหตุการณ์", "Install on your phone": "ติดตั้งบนมือถือ", "1. Open this page in Chrome.": "1. เปิดหน้านี้ใน Chrome", "2. Tap the menu": "2. แตะเมนู", "(top right).": "(มุมขวาบน)", "3. Tap": "3. แตะ", "Install app": "ติดตั้งแอป", "or": "หรือ", "Add to Home screen": "เพิ่มลงหน้าจอหลัก", "4. Tap": "4. แตะ", "Install": "ติดตั้ง", ". The icon appears on your Home screen.": ". ไอคอนจะแสดงบนหน้าจอหลัก", "1. Open this page in Safari.": "1. เปิดหน้านี้ใน Safari", "2. Tap the Share button.": "2. แตะปุ่มแชร์", "Add to Home Screen": "เพิ่มลงหน้าจอโฮม", ", then": ", แล้วแตะ", "Add": "เพิ่ม", "Good to know": "ควรรู้", "Your class list and records stay on your own phone. Nobody else can see them. After the first visit it also works without internet.": "รายชื่อและบันทึกทั้งหมดเก็บอยู่ในมือถือของคุณเอง คนอื่นมองไม่เห็น หลังเปิดครั้งแรกแล้วใช้งานได้แม้ไม่มีอินเทอร์เน็ต", "Install now": "ติดตั้งเลย", "Close": "ปิด", "Back": "กลับ", "Class name (example: P.3/2)": "ชื่อห้อง (เช่น ป.3/2)", "Your name (shown at the end of the report)": "ชื่อของคุณ (แสดงท้ายรายงาน)", "Students (one name per line)": "รายชื่อนักเรียน (หนึ่งชื่อต่อบรรทัด)", "Cancel": "ยกเลิก", "Save": "บันทึก", "Download PDF": "ดาวน์โหลด PDF", "Save image": "บันทึกรูปภาพ", "Share to LINE": "แชร์ไปที่ LINE", "How to install on your phone": "วิธีติดตั้งบนมือถือ", "How to install": "วิธีติดตั้ง", "Date": "วันที่", "Class": "ห้องเรียน", "New student name": "ชื่อนักเรียนใหม่", "Lesson log": "บันทึกการสอน", "Attendance history": "ประวัติการเข้าเรียน", "Short description": "คำอธิบายสั้น ๆ", "e.g. Warning given, talked to student, first aid": "เช่น ตักเตือน คุยกับนักเรียน ปฐมพยาบาล", "Edit classes": "แก้ไขห้องเรียน", "Teacher name": "ชื่อครู", "Language": "ภาษา", "Note": "หมายเหตุ", "Period / time": "คาบ / เวลา", "Subject": "วิชา", "Topic": "หัวข้อ", "Activity": "กิจกรรม", "Resources": "อุปกรณ์ / สื่อ", "Assessment": "การประเมินผล", "e.g. Period 1, 08:30-09:20": "เช่น คาบ 1, 08:30-09:20", "e.g. Physical Education": "เช่น พลศึกษา", "e.g. Football: passing": "เช่น ฟุตบอล: การส่งบอล", "e.g. Warm-up, passing drills, small game": "เช่น วอร์มอัพ ฝึกส่งบอล เกมย่อย", "e.g. 10 footballs, cones, bibs": "เช่น ลูกฟุตบอล 10 ลูก กรวย เสื้อเอี๊ยม", "e.g. Observation: most passed accurately": "เช่น สังเกต: ส่วนใหญ่ส่งได้แม่นยำ", "Remove": "ลบ", "Tap again to remove": "แตะอีกครั้งเพื่อลบ", "Remove incident": "ลบเหตุการณ์"};
 const TR = [[/^(.+) Attendance$/, m => "เช็คชื่อ " + m[1]], [/^Lesson (\d+)$/, m => "คาบที่ " + m[1]], [/^Remove lesson (\d+)$/, m => "ลบคาบที่ " + m[1]], [/^Remove (.+)$/, m => "ลบ " + m[1]], [/^Note, (.+)$/, m => "หมายเหตุ, " + m[1]], [/^Arrived at, (.+)$/, m => "มาถึงเวลา, " + m[1]], [/^Action: (.+)$/, m => "การดำเนินการ: " + m[1]], [/^(.+?) · (\d\d:\d\d)$/, m => (TH[m[1]] || m[1]) + " · " + m[2]]];
 const tr = t => { if (TH[t]) return TH[t]; for (const [re, f] of TR) { const m = re.exec(t); if (m) return f(m); } return t; };
 const NO = new WeakMap(), WR = new WeakMap(), AO = new WeakMap(), ATTRS = ["placeholder", "aria-label", "title"], SKIP = "#sheet,script,style";
@@ -572,9 +617,10 @@ new MutationObserver(ms => { if (trBusy) return; trBusy = true; try { ms.forEach
 function setLang(l){ const y0 = window.scrollY, aEl = [...document.querySelectorAll(".st,.hday,.hrow,.lcard,.inc,.hsum")].find(e => e.getBoundingClientRect().bottom > 60), aTop = aEl ? aEl.getBoundingClientRect().top : 0; setLang2(l);
   const fix = () => { if (y0 < 5) window.scrollTo(0, 0); else if (aEl && aEl.isConnected) window.scrollTo(0, window.scrollY + aEl.getBoundingClientRect().top - aTop); else window.scrollTo(0, y0); }; fix(); requestAnimationFrame(fix); setTimeout(fix, 120); }
 function setLang2(l){ LANG = l; try { localStorage.setItem("lang", l); } catch(e) {} document.documentElement.lang = l; document.querySelectorAll("#langBtn button").forEach(b => b.setAttribute("aria-pressed", b.dataset.l === l));
-  trBusy = true; try { trAll(document.body); } finally { trBusy = false; } renderCounts(); if (!$("pHist").hidden) renderHist(); }
+  trBusy = true; try { trAll(document.body); } finally { trBusy = false; } renderCounts(); if (!$("pHist").hidden) renderHist(); bkShowInfo(); }
 $("langBtn").addEventListener("click", e => { const b = e.target.closest("button[data-l]"); if (b && b.dataset.l !== LANG) setLang(b.dataset.l); });
 setFoot();
+bkShowInfo();
 renderCounts(); if (LANG === "th") setLang("th"); 
 if (!lsGet("cfg")) setTimeout(() => openMan(CLS.id), 300);
 load();
