@@ -162,7 +162,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--or);outline-off
 <div class="bkrow" style="margin-bottom:8px"><button id="wkPdf" class="main">Download PDF</button><button id="wkShare" style="background:#06c755;color:#fff;border:0">Share PDF (LINE / Drive)</button></div>
 <div class="upbox" style="margin-bottom:40px"><h3 class="mh"><span class="mic g2"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg></span>Upload weekly report form</h3>
 <p class="empty">Already have your report ready (PDF, Word or a photo)? Upload it here. It is kept on this phone for this week, and you can share it to LINE or Drive.</p>
-<input type="file" id="upFile" accept=".pdf,.doc,.docx,image/*,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document" hidden>
+<input type="file" id="upFile" accept=".pdf,.doc,.docx,.xls,.xlsx,.csv,image/*,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document" hidden>
 <button id="upBtn" class="main">Choose file to upload</button>
 <div id="upList"></div><p class="empty" id="upMsg" aria-live="polite"></p></div>
 <button id="wkClose" hidden>Close</button></div></section>
@@ -507,21 +507,34 @@ const upWeek = () => CLS.id + "|" + WK.mon;
 const upSize = n => n > 1048576 ? (n / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round(n / 1024)) + " KB";
 async function upRender(){ let all = []; try { all = await upTx("readonly", st => st.getAll()); } catch(e) { $("upList").innerHTML = ""; return; }
   const th = LANG === "th", mine = all.filter(f => f.week === upWeek()).sort((a, b) => b.added - a.added);
-  $("upList").innerHTML = mine.map(f => `<div class="upf" data-id="${f.id}"><div class="fi"><div class="fn">${esc(f.name)}</div><div class="fm">${upSize(f.size)} · ${new Date(f.added).toLocaleString(th ? "th-TH-u-ca-gregory" : "en-GB", {day:"numeric", month:"short", hour:"2-digit", minute:"2-digit"})}</div></div><button class="op">${th ? "เปิด" : "Open"}</button><button class="sh">${th ? "แชร์" : "Share"}</button><button class="dl" aria-label="${th ? "ลบ " : "Delete "}${esc(f.name)}">✕</button></div>`).join(""); }
+  const kindOf = f => /pdf/i.test(f.type) || /\.pdf$/i.test(f.name) ? "pdf" : /^image\//.test(f.type) ? "img" : /sheet|excel|csv/i.test(f.type) || /\.(xlsx?|csv)$/i.test(f.name) ? "sheet" : /word/i.test(f.type) || /\.docx?$/i.test(f.name) ? "doc" : "other";
+  const L = th ? {op:"เปิด", pdf:"ดาวน์โหลด PDF", dl:"ดาวน์โหลด", line:"ส่งไป LINE", drive:"บันทึกไป Drive", sheet:"เปิดใน Google Sheets", docs:"เปิดใน Google Docs", more:"แชร์อื่น ๆ"} : {op:"Open", pdf:"Download PDF", dl:"Download", line:"Send to LINE", drive:"Save to Drive", sheet:"Open in Google Sheets", docs:"Open in Google Docs", more:"More…"};
+  $("upList").innerHTML = mine.map(f => { const k = kindOf(f);
+    return `<div class="upf" data-id="${f.id}"><div class="ftop"><div class="fi"><div class="fn">${esc(f.name)}</div><div class="fm">${upSize(f.size)} · ${new Date(f.added).toLocaleString(th ? "th-TH-u-ca-gregory" : "en-GB", {day:"numeric", month:"short", hour:"2-digit", minute:"2-digit"})}</div></div><button class="dl" data-a="del" aria-label="${th ? "ลบ " : "Delete "}${esc(f.name)}">✕</button></div>
+    <div class="fact"><button data-a="open">${L.op}</button><button data-a="pdf" class="pd">${k === "pdf" || k === "img" ? L.pdf : L.dl}</button><button data-a="line" class="ln">${L.line}</button><button data-a="drive" class="dr">${L.drive}</button>${k === "sheet" ? `<button data-a="drive" data-g="sheets" class="gs">${L.sheet}</button>` : k === "doc" ? `<button data-a="drive" data-g="docs" class="gd">${L.docs}</button>` : ""}<button data-a="more">${L.more}</button></div></div>`; }).join(""); }
 $("upBtn").addEventListener("click", () => { $("upFile").value = ""; $("upFile").click(); });
 $("upFile").addEventListener("change", async () => { const f = $("upFile").files[0], th = LANG === "th"; if (!f) return;
   if (f.size > 20 * 1048576) { $("upMsg").textContent = th ? "ไฟล์ใหญ่เกินไป (สูงสุด 20 MB)" : "This file is too big (20 MB at most)."; return; }
   try { await upTx("readwrite", st => st.put({id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), week: upWeek(), name: f.name, type: f.type || "application/octet-stream", size: f.size, added: Date.now(), blob: f}));
     $("upMsg").textContent = (th ? "อัปโหลดแล้ว: " : "Uploaded: ") + f.name; upRender(); }
   catch(e) { $("upMsg").textContent = th ? "อัปโหลดไม่สำเร็จ พื้นที่ในเครื่องอาจเต็ม" : "The upload failed. The phone may be out of space."; } });
-$("upList").addEventListener("click", async e => { const b = e.target.closest("button"), row = e.target.closest(".upf"); if (!b || !row) return; const th = LANG === "th", id = row.dataset.id;
+async function upShare(f, hint){ const th = LANG === "th", file = new File([f.blob], f.name, {type: f.type});
+  if (navigator.canShare && navigator.canShare({files: [file]})) { $("upMsg").textContent = hint; try { await navigator.share({files: [file], title: f.name}); $("upMsg").textContent = th ? "ส่งแล้ว" : "Sent."; } catch(err) { if (!err || err.name !== "AbortError") $("upMsg").textContent = th ? "แชร์ไม่สำเร็จ" : "Sharing failed."; else $("upMsg").textContent = ""; } return; }
+  await downloads.save({filename: f.name, data: f.blob}); $("upMsg").textContent = th ? "แชร์ไม่ได้ในเครื่องนี้ จึงบันทึกไฟล์ไว้ในโฟลเดอร์ Download แทน" : "Sharing is not available here, so the file was saved to Downloads instead."; }
+async function upAsPdf(f){ if (/pdf/i.test(f.type) || /\.pdf$/i.test(f.name)) return {blob: f.blob, name: f.name};
+  if (!/^image\//.test(f.type) || !window.jspdf) return {blob: f.blob, name: f.name};
+  const url = URL.createObjectURL(f.blob), img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = url; });
+  const cv = document.createElement("canvas"); cv.width = img.naturalWidth; cv.height = img.naturalHeight; cv.getContext("2d").drawImage(img, 0, 0); URL.revokeObjectURL(url);
+  const pdf = new jspdf.jsPDF({unit: "pt", format: "a4"}), W = 595.28, H = 841.89, r = Math.min(W / cv.width, H / cv.height), w = cv.width * r, h = cv.height * r;
+  pdf.addImage(cv.toDataURL("image/jpeg", 0.9), "JPEG", (W - w) / 2, (H - h) / 2, w, h); return {blob: pdf.output("blob"), name: f.name.replace(/\.[^.]+$/, "") + ".pdf"}; }
+$("upList").addEventListener("click", async e => { const b = e.target.closest("button"), row = e.target.closest(".upf"); if (!b || !row) return; const th = LANG === "th", id = row.dataset.id, a = b.dataset.a;
   let f; try { f = await upTx("readonly", st => st.get(id)); } catch(err) {} if (!f) { upRender(); return; }
-  if (b.classList.contains("op")) { const u = URL.createObjectURL(f.blob), w = window.open(u, "_blank"); if (!w) { const a = document.createElement("a"); a.href = u; a.download = f.name; a.click(); } setTimeout(() => URL.revokeObjectURL(u), 60000); }
-  else if (b.classList.contains("sh")) { try { const file = new File([f.blob], f.name, {type: f.type});
-      if (navigator.canShare && navigator.canShare({files: [file]})) { await navigator.share({files: [file], title: f.name}); $("upMsg").textContent = th ? "ส่งแล้ว" : "Sent."; }
-      else { await downloads.save({filename: f.name, data: f.blob}); $("upMsg").textContent = th ? "แชร์ไม่ได้ในเครื่องนี้ จึงบันทึกไฟล์แทน" : "Sharing is not available here, so the file was saved."; } }
-    catch(err) { if (!err || err.name !== "AbortError") $("upMsg").textContent = th ? "แชร์ไม่สำเร็จ" : "Sharing failed."; } }
-  else if (b.classList.contains("dl")) { if (!b.dataset.arm) { b.dataset.arm = "1"; b.textContent = th ? "แตะอีกครั้งเพื่อลบ" : "Tap again to delete"; b.classList.add("arm"); setTimeout(() => { if (b.isConnected) { delete b.dataset.arm; b.textContent = "✕"; b.classList.remove("arm"); } }, 3500); return; }
+  if (a === "open") { const u = URL.createObjectURL(f.blob), w = window.open(u, "_blank"); if (!w) { const x = document.createElement("a"); x.href = u; x.download = f.name; x.click(); } setTimeout(() => URL.revokeObjectURL(u), 60000); }
+  else if (a === "pdf") { try { const o = await upAsPdf(f); await downloads.save({filename: o.name, data: o.blob}); $("upMsg").textContent = (th ? "บันทึกในโฟลเดอร์ Download แล้ว: " : "Saved to Downloads: ") + o.name; } catch(err) { $("upMsg").textContent = th ? "ดาวน์โหลดไม่สำเร็จ" : "The download failed."; } }
+  else if (a === "line") upShare(f, th ? "เลือก LINE ในรายการ แล้วเลือกแชทหรือ Keep Memo" : "Choose LINE in the list, then pick a chat or Keep Memo.");
+  else if (a === "drive") upShare(f, b.dataset.g === "sheets" ? (th ? "เลือก Drive แล้วบันทึก จากนั้นแตะไฟล์ใน Drive เพื่อเปิดด้วย Google Sheets" : "Choose Drive and save. Then tap the file in Drive to open it with Google Sheets.") : b.dataset.g === "docs" ? (th ? "เลือก Drive แล้วบันทึก จากนั้นแตะไฟล์ใน Drive เพื่อเปิดด้วย Google Docs" : "Choose Drive and save. Then tap the file in Drive to open it with Google Docs.") : (th ? "เลือก Drive ในรายการ แล้วเลือกโฟลเดอร์และกดบันทึก" : "Choose Drive in the list, pick a folder and tap Save."));
+  else if (a === "more") upShare(f, th ? "เลือกแอปที่ต้องการ (อีเมล, Messenger …)" : "Choose any app (email, Messenger …).");
+  else if (a === "del") { if (!b.dataset.arm) { b.dataset.arm = "1"; b.textContent = th ? "แตะอีกครั้งเพื่อลบ" : "Tap again to delete"; b.classList.add("arm"); setTimeout(() => { if (b.isConnected) { delete b.dataset.arm; b.textContent = "✕"; b.classList.remove("arm"); } }, 3500); return; }
     try { await upTx("readwrite", st => st.delete(id)); $("upMsg").textContent = th ? "ลบแล้ว" : "Deleted."; } catch(err) {} upRender(); } });
 
 /* MENU */
@@ -932,8 +945,9 @@ body{background:radial-gradient(1200px 600px at 110% -10%,light-dark(#efe4fb,#2a
 /* ===== WEEKLY REPORT ===== */
 .upbox{margin:22px 0 18px;padding:14px;border:1.5px dashed var(--line);border-radius:20px;background:var(--card)}.upbox .mh{margin-top:0}
 .upbox #upBtn{min-height:48px;padding:0 18px;border-radius:16px;border:0;color:#fff;background:linear-gradient(160deg,#34c77b,#137a42);box-shadow:0 1px 0 rgba(255,255,255,.4) inset,0 8px 16px -6px rgba(19,122,66,.6)}
-.upf{display:flex;align-items:center;gap:10px;margin-top:10px;padding:10px;border:1px solid var(--line);border-radius:14px;background:var(--bg)}
+.upf{display:block;margin-top:10px;padding:10px;border:1px solid var(--line);border-radius:14px;background:var(--bg)}
 .upf .fi{flex:1;min-width:0}.upf .fn{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.upf .fm{font-size:12.5px;color:var(--soft)}
+.ftop{display:flex;align-items:center;gap:10px}.fact{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.fact button{min-height:44px!important;font-weight:600}.fact .pd{background:linear-gradient(160deg,#ec4fb0,#b4207f)!important;color:#fff!important;border:0!important}.fact .ln{background:#06c755!important;color:#fff!important;border:0!important}.fact .dr{background:linear-gradient(160deg,#4e8cf7,#1d5fd6)!important;color:#fff!important;border:0!important}.fact .gs{background:linear-gradient(160deg,#34c77b,#137a42)!important;color:#fff!important;border:0!important}.fact .gd{background:linear-gradient(160deg,#5aa8ff,#2459b5)!important;color:#fff!important;border:0!important}@media (min-width:760px){.fact{grid-template-columns:repeat(3,1fr)}}
 .upf button{min-height:40px;padding:0 12px;border-radius:12px;background:var(--card);color:var(--ink);border:1px solid var(--line);font-size:14px}.upf .sh{background:#06c755;color:#fff;border:0}.upf .arm{background:#b3261e;color:#fff;border:0}
 #wkr{display:none}#wkr.open{display:block}
 .wkpick{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:end;margin:4px 0 12px}.wkpick label{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--soft)}
