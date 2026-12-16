@@ -1035,7 +1035,9 @@ $("addBtn").addEventListener("click", () => { const v = $("addIn").value.trim();
 $("addIn").addEventListener("keydown", e => { if (e.key === "Enter") $("addBtn").click(); });
 $("list").addEventListener("click", e => {
   const b = e.target.closest(".rm"); if (!b) return;
-  if (b.dataset.arm) { const i = +b.closest(".st").dataset.i; applyNames(NAMES.filter((_,k) => k !== i)); return; }
+  if (b.dataset.arm) { const i = +b.closest(".st").dataset.i, who = NAMES[i], pn = NAMES.slice(), pr = {s:{...rec.s}, t:{...rec.t}, note:{...rec.note}, inc:rec.inc.map(x => ({...x}))};
+    applyNames(NAMES.filter((_,k) => k !== i)); buzz();
+    toast(th_(who + " removed", "ลบ " + who + " แล้ว"), () => { applyNames(pn); rec.s = pr.s; rec.t = pr.t; rec.note = pr.note; rec.inc = pr.inc; render(); save(); }); return; }
   b.dataset.arm = "1"; b.textContent = "Tap again to remove"; b.classList.add("arm");
   setTimeout(() => { if (b.isConnected) { delete b.dataset.arm; b.textContent = "Remove"; b.classList.remove("arm"); } }, 3500);
 });
