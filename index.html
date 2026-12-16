@@ -323,7 +323,11 @@ const st = i => rec.s[i] || "P";
 function counts(){ const c = {P:0,A:0,L:0,E:0}; NAMES.forEach((_,i) => c[st(i)]++); return c; }
 function renderCounts(){ const c = counts(); for (const k in c) $("c"+k).textContent = c[k];
   const n = NAMES.length, pr = c.P + c.L, pc = n ? Math.round(100*pr/n) : 0;
-  $("pctTxt").textContent = LANG === "th" ? "มาเรียนวันนี้ " + pc + "% (" + pr + " จาก " + n + " คน)" : pc + "% present today (" + pr + " of " + n + ")"; $("pctBar").style.width = pc + "%"; }
+  $("pctTxt").textContent = LANG === "th" ? "มาเรียนวันนี้ " + pc + "% (" + pr + " จาก " + n + " คน)" : pc + "% present today (" + pr + " of " + n + ")"; $("pctBar").style.width = pc + "%"; fxCounts(c, pc, n); }
+let FX_PREV = null;
+function fxCounts(c, pc, n){ try { if (FX_PREV) { for (const k in c) if (c[k] !== FX_PREV.c[k]) { const e = $("c"+k); e.classList.remove("fxpop"); void e.offsetWidth; e.classList.add("fxpop"); }
+    if (n && pc === 100 && FX_PREV.pc !== 100) { const b = $("pctBar"); b.classList.remove("fxgold"); void b.offsetWidth; b.classList.add("fxgold"); setTimeout(() => b.classList.remove("fxgold"), 1600); } }
+  FX_PREV = {c: {...c}, pc}; } catch(e) {} }
 const SICON = {"P": "<svg class=\"si\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M20 6 9 17l-5-5\"/></svg>", "A": "<svg class=\"si\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M18 6 6 18M6 6l12 12\"/></svg>", "L": "<svg class=\"si\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 7v5l3 2\"/></svg>", "E": "<svg class=\"si\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9\"/></svg>"};
 const OPEN = new Set();
 let VIEW = (function(){ try { return localStorage.getItem("view") || "cmp"; } catch(e) { return "cmp"; } })();
@@ -388,6 +392,7 @@ $("list").addEventListener("click", e => {
   const prevS = rec.s[i], prevT = rec.t[i]; if ((prevS || "P") === v) { buzz(); return; }
   if (v === "P") delete rec.s[i]; else rec.s[i] = v; if (v !== "L") delete rec.t[i];
   refreshCard(i); save(); buzz();
+  { const cd0 = btn.closest(".st"); cd0.classList.remove("fxA","fxL","fxE","fxP"); void cd0.offsetWidth; cd0.classList.add("fx" + v); setTimeout(() => cd0.classList.remove("fx" + v), 700); }
   toast(NAMES[i] + " · " + th_({P:"Here",A:"Absent",L:"Late",E:"Leave"}[v], {P:"มา",A:"ขาด",L:"สาย",E:"ลา"}[v]), () => { if (prevS) rec.s[i] = prevS; else delete rec.s[i]; if (prevT) rec.t[i] = prevT; else delete rec.t[i]; refreshCard(i); save(); const sb = document.querySelector('.st[data-i="' + i + '"] .nm .n'); if (sb) sb.textContent = subLine(i); });
   const cd = btn.closest(".st"); if (v === "L" && VIEW === "cmp") { OPEN.add(i); cd.classList.add("open"); const ti = cd.querySelector("input[type=time]"); if (ti) setTimeout(() => ti.focus(), 50); }
   const sb = cd.querySelector(".nm .n"); if (sb) sb.textContent = subLine(i);
@@ -711,6 +716,9 @@ function toast(msg, undo){ const t = $("toast"); $("toastMsg").textContent = msg
 (function placeAv(){ const chip = $("profChip"), home = chip.parentElement, logo = document.querySelector(".top .logo"); if (!logo) return; const brand = logo.parentElement;
   const put = () => { if (innerWidth < 760) { if (chip.parentElement !== brand) { brand.appendChild(chip); chip.classList.add("intitle"); } } else if (chip.parentElement !== home) { home.appendChild(chip); chip.classList.remove("intitle"); } };
   put(); addEventListener("resize", put); })();
+
+/* LIST ENTRANCE (once) */
+(function fxEnter(){ const l = $("list"); if (!l) return; l.classList.add("fxenter"); setTimeout(() => l.classList.remove("fxenter"), 1600); })();
 /* TIMETABLE */
 const TT_DRESS = {1:["Black POLO","#1b1b1b"],2:["Pink POLO","#f39cc4"],3:["Sport / Purple","#7b3fa6"],4:["White POLO","#ffffff"],5:["Thai dress","#c9a227"]};
 let ttEditing = false;
@@ -1481,6 +1489,48 @@ html.dark .bnav,body.dark .bnav{background:rgba(30,18,44,.96);border-top-color:#
 @media (min-width:760px){.bnav{border-radius:22px!important;border:0!important}}
 
 #wkFill{display:none!important}
+/* ===== MICRO-ANIMATIONS ===== */
+button{transition:transform .12s ease, background-color .2s, color .2s, box-shadow .2s}
+button:active:not(:disabled){transform:scale(.93)}
+.fxpop{display:inline-block;animation:fxpop .38s cubic-bezier(.3,1.6,.5,1)}
+@keyframes fxpop{0%{transform:scale(1)}45%{transform:scale(1.38)}100%{transform:scale(1)}}
+.st.fxA{animation:fxA .7s ease}.st.fxL{animation:fxL .7s ease}.st.fxE{animation:fxE .7s ease}.st.fxP{animation:fxP .7s ease}
+@keyframes fxA{0%{box-shadow:0 0 0 0 rgba(192,38,45,.0)}25%{box-shadow:0 0 0 4px rgba(192,38,45,.35);background-color:#fde3e6}100%{box-shadow:0 0 0 0 rgba(192,38,45,0)}}
+@keyframes fxL{0%{box-shadow:0 0 0 0 rgba(224,140,0,0)}25%{box-shadow:0 0 0 4px rgba(224,140,0,.35);background-color:#fff1dc}100%{box-shadow:0 0 0 0 rgba(224,140,0,0)}}
+@keyframes fxE{0%{box-shadow:0 0 0 0 rgba(36,89,184,0)}25%{box-shadow:0 0 0 4px rgba(36,89,184,.3);background-color:#e5eefc}100%{box-shadow:0 0 0 0 rgba(36,89,184,0)}}
+@keyframes fxP{0%{box-shadow:0 0 0 0 rgba(26,127,69,0)}25%{box-shadow:0 0 0 4px rgba(26,127,69,.3);background-color:#e3f4ea}100%{box-shadow:0 0 0 0 rgba(26,127,69,0)}}
+#pctBar{transition:width .55s cubic-bezier(.2,.8,.2,1);position:relative;overflow:hidden}
+#pctBar::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.75),transparent);transform:translateX(-100%);animation:fxshine 3.2s ease-in-out infinite}
+@keyframes fxshine{0%,55%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
+#pctBar.fxgold{animation:fxgold 1.5s ease}
+@keyframes fxgold{0%,100%{box-shadow:0 0 0 0 rgba(255,211,77,0)}30%{box-shadow:0 0 14px 4px rgba(255,211,77,.9);background:#ffd34d}}
+#list.fxenter .st{animation:fxin .42s cubic-bezier(.2,.8,.2,1) both}
+@keyframes fxin{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+#list.fxenter .st:nth-child(1){animation-delay:0ms}
+#list.fxenter .st:nth-child(2){animation-delay:35ms}
+#list.fxenter .st:nth-child(3){animation-delay:70ms}
+#list.fxenter .st:nth-child(4){animation-delay:105ms}
+#list.fxenter .st:nth-child(5){animation-delay:140ms}
+#list.fxenter .st:nth-child(6){animation-delay:175ms}
+#list.fxenter .st:nth-child(7){animation-delay:210ms}
+#list.fxenter .st:nth-child(8){animation-delay:245ms}
+#list.fxenter .st:nth-child(9){animation-delay:280ms}
+#list.fxenter .st:nth-child(10){animation-delay:315ms}
+#list.fxenter .st:nth-child(11){animation-delay:350ms}
+#list.fxenter .st:nth-child(12){animation-delay:385ms}
+#list.fxenter .st:nth-child(13){animation-delay:420ms}
+#list.fxenter .st:nth-child(14){animation-delay:455ms}
+#list.fxenter .st:nth-child(15){animation-delay:490ms}
+#list.fxenter .st:nth-child(16){animation-delay:525ms}
+#list.fxenter .st:nth-child(17){animation-delay:560ms}
+#list.fxenter .st:nth-child(18){animation-delay:595ms}
+#list.fxenter .st:nth-child(19){animation-delay:630ms}
+#list.fxenter .st:nth-child(20){animation-delay:665ms}
+
+#pAtt:not([hidden]),#pLesson:not([hidden]),#pInc:not([hidden]),#pHist:not([hidden]){animation:fxtab .28s ease}
+@keyframes fxtab{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
 </style>
 </body>
 </html>
