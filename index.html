@@ -722,14 +722,14 @@ if (!Array.isArray(TT.items)) TT.items = [];
 let ttDay = Math.min(5, Math.max(1, new Date().getDay() || 1));
 function ttSave(){ try { localStorage.setItem("tt", JSON.stringify(TT)); } catch(e) {} }
 function ttMin(t){ const [h,m] = String(t).split(":").map(Number); return h * 60 + (m || 0); }
-function ttFmt(t){ const [h,m] = String(t).split(":").map(Number); const ap = h >= 12 ? "pm" : "am"; return ((h + 11) % 12 + 1) + ":" + String(m).padStart(2,"0") + " " + ap; }
+function ttFmt(t){ const [h,m] = String(t).split(":").map(Number); if (typeof LANG !== "undefined" && LANG === "th") return String(h).padStart(2,"0") + ":" + String(m).padStart(2,"0") + " น."; const ap = h >= 12 ? "pm" : "am"; return ((h + 11) % 12 + 1) + ":" + String(m).padStart(2,"0") + " " + ap; }
 function ttDayItems(d){ return TT.items.filter(x => +x.d === d).sort((a,b) => ttMin(a.s) - ttMin(b.s)); }
 const TT_DRESS_TH = {1:"โปโลสีดำ",2:"โปโลสีชมพู",3:"ชุดกีฬา / เสื้อม่วง",4:"โปโลสีขาว",5:"ชุดไทย"};
 function ttDress(d){ const o = (TT.dress && TT.dress[d]) || TT_DRESS[d]; return (TT.dress && TT.dress[d]) ? o : [th_(o[0], TT_DRESS_TH[d]), o[1]]; }
 function ttLabel(x){ return [x.title, x.cls].filter(Boolean).join(" · "); }
 function ttColor(x){ return x.t === "asst" ? "#c8102e" : x.t === "duty" ? "#e5007e" : (TT_COL[x.c] || TT_COL.gray)[0]; }
 function ttTag(x){ return x.t === "asst" ? `<span class="tttag asst">${esc(th_("Asst","ผู้ช่วย"))}</span>` : x.t === "duty" ? `<span class="tttag duty">${esc(th_("Duty","เวร"))}</span>` : ""; }
-function ttRowHtml(x, i, cur){ return `<div class="ttr${cur ? " cur" : ""}"><span class="ttrt">${esc(ttFmt(x.s).replace(/ (am|pm)$/,""))}</span><span class="ttrb" style="background:${ttColor(x)}"></span><span class="ttrx"><b>${esc(x.title || TT_TYPE[x.t])}</b>${x.cls ? `<span> · ${esc(x.cls)}</span>` : ""}<small>${esc(ttFmt(x.s))} – ${esc(ttFmt(x.e))}</small></span>${ttTag(x)}${ttEditing && i != null ? `<button class="ttdel" data-i="${i}" aria-label="Remove ${esc(ttLabel(x))}">×</button>` : ""}</div>`; }
+function ttRowHtml(x, i, cur){ return `<div class="ttr${cur ? " cur" : ""}"><span class="ttrt">${esc(ttFmt(x.s).replace(/ (am|pm|น\.)$/,""))}</span><span class="ttrb" style="background:${ttColor(x)}"></span><span class="ttrx"><b>${esc(x.title || TT_TYPE[x.t])}</b>${x.cls ? `<span> · ${esc(x.cls)}</span>` : ""}<small>${esc(ttFmt(x.s))} – ${esc(ttFmt(x.e))}</small></span>${ttTag(x)}${ttEditing && i != null ? `<button class="ttdel" data-i="${i}" aria-label="Remove ${esc(ttLabel(x))}">×</button>` : ""}</div>`; }
 function renderTT(){
   const TD = ["","จ.","อ.","พ.","พฤ.","ศ."], TF = ["","วันจันทร์","วันอังคาร","วันพุธ","วันพฤหัสบดี","วันศุกร์"];
   $("ttDays").innerHTML = [1,2,3,4,5].map(d => `<button role="tab" data-d="${d}" aria-selected="${d === ttDay}">${esc(th_(DAYN[d].slice(0,3), TD[d]))}</button>`).join("");
@@ -754,7 +754,7 @@ function renderTTCard(){
   const show = cur || next;
   if (!has || !show) { $("ttBar").style.background = "#d9b8ff"; $("ttLbl").textContent = has ? th_("Timetable", "ตารางสอน") : th_("My timetable", "ตารางสอนของฉัน"); $("ttTitle").textContent = has ? th_("No classes left", "ไม่มีคาบแล้ว") : th_("Add your timetable", "เพิ่มตารางสอน"); return; }
   $("ttBar").style.background = ttColor(show);
-  $("ttLbl").textContent = cur ? th_("Now", "ตอนนี้") + " · " + th_("until ", "ถึง ") + ttFmt(cur.e) : th_("Next", "ถัดไป") + " · " + (nextDay ? th_(DAYN[nextDay].slice(0,3) + " ", "") : "") + ttFmt(next.s);
+  $("ttLbl").textContent = cur ? th_("Now", "ตอนนี้") + " · " + th_("until ", "ถึง ") + ttFmt(cur.e) : th_("Next", "ถัดไป") + " · " + (nextDay ? th_(DAYN[nextDay].slice(0,3) + " ", ["","จ. ","อ. ","พ. ","พฤ. ","ศ. "][nextDay]) : "") + ttFmt(next.s);
   $("ttTitle").textContent = ttLabel(show) || TT_TYPE[show.t];
 }
 function openTT(){ ttEditing = false; ttDay = Math.min(5, Math.max(1, new Date().getDay() || 1)); renderTT(); $("tt").style.display = "block"; window.scrollTo({top:0}); }
@@ -782,7 +782,7 @@ setInterval(() => { try { renderTTCard(); if ($("tt").style.display === "block")
 let wkFillArm = 0;
 function wkAutoRows(){ const rows = []; const DN = ["","Monday","Tuesday","Wednesday","Thursday","Friday"];
   for (let d = 1; d <= 5; d++) { const iso = addDays(WK.mon, d - 1), lines = [];
-    ttDayItems(d).filter(x => x.t === "teach" || x.t === "asst").forEach(x => lines.push(ttFmt(x.s).replace(/ (am|pm)$/,"") + "–" + ttFmt(x.e).replace(/ (am|pm)$/,"") + "  " + ttLabel(x) + (x.t === "asst" ? " (Assistant)" : "")));
+    ttDayItems(d).filter(x => x.t === "teach" || x.t === "asst").forEach(x => lines.push(ttFmt(x.s).replace(/ (am|pm|น\.)$/,"") + "–" + ttFmt(x.e).replace(/ (am|pm)$/,"") + "  " + ttLabel(x) + (x.t === "asst" ? " (Assistant)" : "")));
     const r = lsGet(lk(iso)), lessons = r && Array.isArray(r.lessons) ? r.lessons : [];
     lessons.forEach(l => { const t = [l.subject, l.topic].filter(Boolean).join(": "); const extra = [l.act].filter(Boolean).join(""); if (t || extra) lines.push("• " + (t || "") + (extra ? (t ? " — " : "") + extra : "")); });
     let rem = ""; if (r && r.s) { const nm = r.names || NAMES, A = [], L = [], E = []; Object.entries(r.s).forEach(([i, v]) => { const n = nm[+i]; if (!n) return; if (v === "A") A.push(n); else if (v === "L") L.push(n); else if (v === "E") E.push(n); });
@@ -821,7 +821,7 @@ $("lsText").addEventListener("input", () => grow($("lsText")));
 $("lsCopy").addEventListener("click", async () => { const t = $("lsText").value; try { await navigator.clipboard.writeText(t); } catch(e) { $("lsText").select(); try { document.execCommand("copy"); } catch(_) {} } buzz(); toast(th_("Copied. Paste it in LINE.", "คัดลอกแล้ว วางใน LINE ได้เลย")); });
 $("lsSend").addEventListener("click", () => { const t = $("lsText").value.trim(); if (!t) { $("lsMsg").textContent = th_("The message is empty.", "ข้อความว่าง"); return; } buzz(); window.open("https://line.me/R/share?text=" + encodeURIComponent(t), "_blank", "noopener"); });
 /* BACKUP */
-const BK_KEYS = k => k === "cfg" || k === "prof" || k === "tt" || k === "lastCls" || k === "lang" || k.startsWith("c-") || k.startsWith("p61-");
+const BK_KEYS = k => k === "cfg" || k === "prof" || k === "tt" || k === "wkName" || k === "wkCls" || k === "lsLang" || k === "view" || k.startsWith("wk-") || k === "lastCls" || k === "lang" || k.startsWith("c-") || k.startsWith("p61-");
 function bkData(){ const data = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (BK_KEYS(k)) data[k] = localStorage.getItem(k); } return {app: "classlog", v: 1, made: new Date().toISOString(), data}; }
 const bkDays = () => Object.keys(bkData().data).filter(k => k.startsWith("c-") || k.startsWith("p61-")).length;
 const th_ = (e, t) => LANG === "th" ? t : e;
