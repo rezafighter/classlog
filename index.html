@@ -1534,5 +1534,40 @@ button:active:not(:disabled){transform:scale(.93)}
 #imgBtn.lsgo{display:inline-flex}
 #imgBtn[hidden]{display:none!important}
 </style>
+
+<!-- COMING SOON (to turn off: set COMING_SOON = false) -->
+<style>
+#soon{position:fixed;inset:0;z-index:2147483000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:24px;text-align:center;
+ background:radial-gradient(30% 22% at 50% 48%,rgba(124,58,237,.42),transparent 75%),radial-gradient(40% 30% at 85% 12%,rgba(126,34,206,.45),transparent 70%),linear-gradient(160deg,rgba(12,3,30,.9),rgba(22,6,52,.9));
+ -webkit-backdrop-filter:blur(9px) saturate(1.4);backdrop-filter:blur(9px) saturate(1.4);backdrop-filter:blur(5px) saturate(1.3);color:#fff;font-family:"Montserrat",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;user-select:none;-webkit-user-select:none;touch-action:none}
+#soon .sbadge{position:relative;display:grid;place-items:center;width:min(86vw,520px);aspect-ratio:520/150}
+#soon .sbadge svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#soon .sring{position:absolute;left:50%;top:50%;width:34%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;border:1px solid rgba(255,255,255,.12);box-shadow:0 0 50px rgba(167,139,250,.25) inset}
+#soon h1{position:relative;margin:0;font-size:clamp(26px,7.2vw,48px);font-weight:700;letter-spacing:.01em;line-height:1;color:#f3f0fb;text-shadow:0 3px 0 rgba(110,60,210,.65),0 0 18px rgba(170,140,255,.35)}
+#soon .sname{font-size:15px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:rgba(232,222,255,.75)}
+#soon .sby{margin-top:8px;display:flex;flex-direction:column;align-items:center;gap:10px}
+#soon .sby b{font-size:18px;font-weight:700;letter-spacing:.04em}
+#soon .sig{display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:999px;color:#fff;text-decoration:none;font-weight:600;font-size:15px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.28);touch-action:manipulation}
+#soon .sig:active{transform:scale(.96)}
+body.soon-on{overflow:hidden!important}
+</style>
+<div id="soon" hidden role="dialog" aria-modal="true" aria-label="Coming soon">
+  <div class="sname">Class Log</div>
+  <div class="sbadge">
+    <div class="sring"></div>
+    <svg viewBox="0 0 520 150" aria-hidden="true"><defs><linearGradient id="sgl" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".85"/><stop offset=".5" stop-color="#c4b5fd" stop-opacity=".9"/><stop offset="1" stop-color="#fff" stop-opacity=".85"/></linearGradient></defs>
+      <path d="M150 22 C210 22 225 36 260 36 C295 36 310 22 370 22 C420 22 445 45 445 75 C445 105 420 128 370 128 C310 128 295 114 260 114 C225 114 210 128 150 128 C100 128 75 105 75 75 C75 45 100 22 150 22 Z" fill="rgba(139,92,246,.22)" stroke="url(#sgl)" stroke-width="2.5"/></svg>
+    <h1>COMING SOON</h1>
+  </div>
+  <div class="sby"><b>Reza Fighter</b>
+    <a class="sig" href="https://www.instagram.com/rezafighter/" target="_blank" rel="noopener"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg>@rezafighter</a></div>
+</div>
+<script>
+const COMING_SOON = true;
+(function(){ if (!COMING_SOON) return; const o = document.getElementById("soon"); o.hidden = false; document.body.classList.add("soon-on");
+  for (const el of document.body.children) if (el !== o && el.tagName !== "SCRIPT" && el.tagName !== "STYLE") el.setAttribute("inert", "");
+  ["keydown","wheel","touchmove"].forEach(ev => document.addEventListener(ev, e => { if (!e.target.closest || !e.target.closest(".sig")) e.preventDefault(); }, {capture:true, passive:false}));
+})();
+</script>
 </body>
 </html>
