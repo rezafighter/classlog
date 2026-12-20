@@ -1154,6 +1154,7 @@ new MutationObserver(ms => { if (trBusy) return; trBusy = true; try { ms.forEach
   .observe(document.body, {childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ATTRS});
 function setLang(l){ const y0 = window.scrollY, aEl = [...document.querySelectorAll(".st,.hday,.hrow,.lcard,.inc,.hsum")].find(e => e.getBoundingClientRect().bottom > 60), aTop = aEl ? aEl.getBoundingClientRect().top : 0; setLang2(l); try { showProf(); renderTTCard(); if ($("tt").style.display === "block") renderTT(); } catch(e) {}
   const fix = () => { if (y0 < 5) window.scrollTo(0, 0); else if (aEl && aEl.isConnected) window.scrollTo(0, window.scrollY + aEl.getBoundingClientRect().top - aTop); else window.scrollTo(0, y0); }; fix(); requestAnimationFrame(fix); setTimeout(fix, 120); }
+try { Object.defineProperty(window, "LANG", {get: () => LANG, configurable: true}); } catch(e) {}
 function setLang2(l){ LANG = l; try { localStorage.setItem("lang", l); } catch(e) {} document.documentElement.lang = l; const tg = $("langTog"); document.querySelectorAll("#langPop button").forEach(b => b.setAttribute("aria-pressed", b.dataset.l === l)); $("langTxt").textContent = l === "th" ? "ไทย" : "EN"; tg.setAttribute("aria-label", l === "th" ? "ภาษา: ไทย แตะเพื่อเปลี่ยนเป็นอังกฤษ" : "Language: English. Tap for Thai");
   trBusy = true; try { trAll(document.body); } finally { trBusy = false; } renderCounts(); if (!$("pHist").hidden) renderHist(); bkShowInfo(); dateLabel(); }
 const langClose = () => { $("langPop").hidden = true; $("langTog").setAttribute("aria-expanded", "false"); };
@@ -1637,7 +1638,12 @@ body.gate-on{overflow:hidden}
 .ag .lnk{background:none;border:0;color:#f6b8e0;font:inherit;font-size:13px;padding:8px 0 0;cursor:pointer;text-decoration:underline}
 .ag .msg{min-height:18px;margin:12px 0 0;font-size:13px;color:#ffd1ec;text-align:center}
 .ag .ld{text-align:center;color:rgba(255,255,255,.8);padding:30px 0}
-.ag .lang{display:flex;justify-content:center;gap:6px;margin-top:14px}.ag .lang button{background:none;border:1px solid rgba(255,255,255,.25);color:#fff;border-radius:999px;padding:4px 12px;font:inherit;font-size:12px;cursor:pointer}
+.ag .lang{display:flex;justify-content:center;margin-top:16px}
+.ag .aglang{display:inline-flex;align-items:center;gap:8px;padding:5px 5px 5px 12px;border-radius:999px;border:1.5px solid rgba(217,184,255,.7);background:rgba(255,255,255,.12);color:#fff;font:inherit;cursor:pointer;box-shadow:0 0 0 1px rgba(107,44,145,.25),0 6px 16px -6px rgba(30,5,60,.6);transition:transform .12s}
+.ag .aglang:active{transform:scale(.96)}
+.ag .aglang .seg{display:inline-flex;background:rgba(0,0,0,.18);border-radius:999px;padding:2px}
+.ag .aglang .seg span{min-width:40px;padding:5px 10px;border-radius:999px;font-size:12.5px;font-weight:800;text-align:center;color:rgba(255,255,255,.75);transition:background .2s,color .2s}
+.ag .aglang .seg span.on{background:#fff;color:#6b2c91;box-shadow:0 2px 6px rgba(0,0,0,.2)}
 .ag .ft{margin-top:14px;text-align:center;font-size:11px;color:rgba(255,255,255,.5)}
 </style>
 <div id="authGate" role="dialog" aria-modal="true" aria-label="Sign in"><div class="ag">
@@ -1656,7 +1662,7 @@ body.gate-on{overflow:hidden}
     <button class="lnk" id="agForgot">Forgot password?</button>
     <p class="msg" id="agMsg" aria-live="polite"></p>
   </div>
-  <div class="lang"><button data-gl="en">English</button><button data-gl="th">ไทย</button></div>
+  <div class="lang"><button id="agLang" class="aglang" type="button" aria-label="Language: tap to switch English / ไทย"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19"/><path d="M12 2.5c2.6 2.6 4 6 4 9.5s-1.4 6.9-4 9.5c-2.6-2.6-4-6-4-9.5s1.4-6.9 4-9.5z"/></svg><span class="seg"><span data-v="en">EN</span><span data-v="th">ไทย</span></span></button></div>
   <div class="ft">© Reza Razavi</div>
 </div></div>
 <div id="soon" hidden role="dialog" aria-modal="true" aria-label="Coming soon">
@@ -1791,7 +1797,11 @@ body.gate-on{overflow:hidden}
     try { await auth.sendPasswordResetEmail(mail); agMsg("We sent a reset link to your email.", "ส่งลิงก์ตั้งรหัสผ่านใหม่ไปที่อีเมลแล้ว"); }
     catch(e) { $c("agMsg").textContent = errText(e); }
   });
-  document.querySelectorAll("[data-gl]").forEach(b => b.addEventListener("click", () => { if (typeof setLang2 === "function") setLang2(b.dataset.gl); else { try { ls.setItem("lang", b.dataset.gl); } catch(e) {} } setTimeout(paint, 30); }));
+  const agLangMark = () => { const cur = tt("en", "th"); document.querySelectorAll("#agLang .seg span").forEach(x => x.classList.toggle("on", x.dataset.v === cur)); };
+  $c("agLang").addEventListener("click", () => { const nl = tt("en", "th") === "th" ? "en" : "th";
+    if (typeof setLang === "function") setLang(nl); else if (typeof setLang2 === "function") setLang2(nl); else { try { ls.setItem("lang", nl); } catch(e) {} }
+    paint(); agLangMark(); });
+  agLangMark();
   $c("clOut") && $c("clOut").addEventListener("click", async () => {
     if (!confirm(tt("Sign out? Your records stay safe in the cloud and come back when you sign in again.", "ออกจากระบบ? ข้อมูลของคุณปลอดภัยในคลาวด์ และจะกลับมาเมื่อเข้าสู่ระบบอีกครั้ง"))) return;
     await push(); if (Object.keys(getDirty()).length) { alert(tt("Some records are not in the cloud yet. Connect to the internet and try again.", "ข้อมูลบางส่วนยังไม่อยู่ในคลาวด์ เชื่อมต่ออินเทอร์เน็ตแล้วลองอีกครั้ง")); return; }
