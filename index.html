@@ -157,7 +157,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--or);outline-off
 <section class="sec bk" id="cloudBox" aria-label="Cloud sync"><h3 class="mh"><span class="mic g6"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9z"/><path d="M9 14l2 2 4-4"/></svg></span><span id="clTitle">Cloud sync</span></h3>
 <p class="empty" id="clInfo">Sign in with Google to keep all your records safe in the cloud. Use the same account on any phone and your records come back.</p>
 <p class="empty" id="clStatus" aria-live="polite"></p>
-<div class="bkrow"><button id="clIn" class="main">Sign in with Google</button><button id="clOut" hidden>Sign out</button></div></section>
+<div class="bkrow"><button id="clOut" hidden>Sign out</button></div></section>
 <section class="sec bk" id="bkBox" aria-label="Backup"><h3 class="mh"><span class="mic g6"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9z"/><path d="M12 12v6M9 15l3-3 3 3"/></svg></span>Backup</h3>
 <p class="empty" id="bkInfo">Save a copy of all your records to Google Drive, so nothing is lost if this phone is changed or cleared.</p>
 <p class="empty" id="bkProt" aria-live="polite"></p>
@@ -1581,6 +1581,48 @@ button:active:not(:disabled){transform:scale(.93)}
 #soon .sig:active{transform:scale(.96)}
 body.soon-on{overflow:hidden!important}
 </style>
+<style>
+#authGate{position:fixed;inset:0;z-index:9000;display:flex;align-items:center;justify-content:center;padding:24px;background:radial-gradient(circle at 20% 0%,#8b3fc0 0%,#4b1d78 45%,#1d0b33 100%);color:#fff;font-family:inherit;overflow:auto}
+#authGate[hidden]{display:none}
+body.gate-on{overflow:hidden}
+.ag{width:100%;max-width:380px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:24px;padding:26px 22px;backdrop-filter:blur(10px);box-shadow:0 20px 60px -20px rgba(0,0,0,.6)}
+.ag .lg{display:flex;flex-direction:column;align-items:center;gap:8px;margin-bottom:18px}
+.ag .lg img{width:72px;height:72px;border-radius:18px;box-shadow:0 8px 24px -6px rgba(236,79,176,.6)}
+.ag h1{margin:0;font-size:26px;letter-spacing:.3px}.ag .sub{margin:0;color:rgba(255,255,255,.75);font-size:14px;text-align:center}
+.ag .agtabs{display:flex;background:rgba(0,0,0,.25);border-radius:999px;padding:4px;margin:6px 0 16px}
+.ag .agtabs button{flex:1;border:0;background:none;color:rgba(255,255,255,.75);padding:10px;border-radius:999px;font:inherit;font-weight:600;cursor:pointer}
+.ag .agtabs button[aria-selected=true]{background:#fff;color:#4b1d78}
+.ag .gbtn{width:100%;display:flex;align-items:center;justify-content:center;gap:10px;background:#fff;color:#1f1f1f;border:0;border-radius:14px;padding:13px;font:inherit;font-weight:600;font-size:16px;cursor:pointer}
+.ag .or{display:flex;align-items:center;gap:10px;color:rgba(255,255,255,.55);font-size:13px;margin:16px 0}.ag .or:before,.ag .or:after{content:"";flex:1;height:1px;background:rgba(255,255,255,.18)}
+.ag label{display:block;font-size:13px;color:rgba(255,255,255,.8);margin:10px 0 4px}
+.ag input{width:100%;box-sizing:border-box;border:1px solid rgba(255,255,255,.2);background:rgba(0,0,0,.25);color:#fff;border-radius:12px;padding:12px;font:inherit;font-size:16px}
+.ag input:focus{outline:2px solid #ec4fb0;border-color:transparent}
+.ag .go{width:100%;margin-top:16px;border:0;border-radius:14px;padding:13px;font:inherit;font-weight:700;font-size:16px;color:#fff;background:linear-gradient(160deg,#ec4fb0,#b4207f);box-shadow:0 10px 20px -6px rgba(180,32,127,.6);cursor:pointer}
+.ag .lnk{background:none;border:0;color:#f6b8e0;font:inherit;font-size:13px;padding:8px 0 0;cursor:pointer;text-decoration:underline}
+.ag .msg{min-height:18px;margin:12px 0 0;font-size:13px;color:#ffd1ec;text-align:center}
+.ag .ld{text-align:center;color:rgba(255,255,255,.8);padding:30px 0}
+.ag .lang{display:flex;justify-content:center;gap:6px;margin-top:14px}.ag .lang button{background:none;border:1px solid rgba(255,255,255,.25);color:#fff;border-radius:999px;padding:4px 12px;font:inherit;font-size:12px;cursor:pointer}
+.ag .ft{margin-top:14px;text-align:center;font-size:11px;color:rgba(255,255,255,.5)}
+</style>
+<div id="authGate" role="dialog" aria-modal="true" aria-label="Sign in"><div class="ag">
+  <div class="lg"><img src="icon-192.png" alt=""><h1>Class Log</h1><p class="sub" id="agSub">Your class records, safe in the cloud</p></div>
+  <div id="agLoad" class="ld">Loading…</div>
+  <div id="agForm" hidden>
+    <div class="agtabs" role="tablist"><button id="agTabIn" role="tab" aria-selected="true">Sign in</button><button id="agTabUp" role="tab" aria-selected="false">Sign up</button></div>
+    <button class="gbtn" id="agG"><svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg><span id="agGTxt">Continue with Google</span></button>
+    <div class="or" id="agOr">or</div>
+    <form id="agEm" novalidate>
+      <div id="agNameW" hidden><label for="agName" id="agNameL">Your name</label><input id="agName" autocomplete="name"></div>
+      <label for="agMail" id="agMailL">Email</label><input id="agMail" type="email" autocomplete="email" inputmode="email">
+      <label for="agPw" id="agPwL">Password</label><input id="agPw" type="password" autocomplete="current-password">
+      <button class="go" id="agGo" type="submit">Sign in</button>
+    </form>
+    <button class="lnk" id="agForgot">Forgot password?</button>
+    <p class="msg" id="agMsg" aria-live="polite"></p>
+  </div>
+  <div class="lang"><button data-gl="en">English</button><button data-gl="th">ไทย</button></div>
+  <div class="ft">© Reza Razavi</div>
+</div></div>
 <div id="soon" hidden role="dialog" aria-modal="true" aria-label="Coming soon">
   <div class="sname">Class Log</div>
   <div class="sbadge">
@@ -1596,15 +1638,18 @@ body.soon-on{overflow:hidden!important}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
-/* Cloud sync: keeps every Class Log record (the same keys the backup uses) in Firestore under users/{uid}/kv. Each user sees only their own data (Firestore rules). */
+/* Cloud sync + login page. Records (the same keys the backup uses) live in Firestore under users/{uid}/kv; rules let each user see only their own. */
 (function(){
   const $c = id => document.getElementById(id);
   const tt = (e, t) => (typeof LANG !== "undefined" && LANG === "th") ? t : e;
   const SYNC = k => typeof BK_KEYS === "function" && BK_KEYS(k);
-  const DIRTY = "cl-dirty", ls = window.localStorage;
+  const DIRTY = "cl-dirty", OWNER = "cl-uid", ls = window.localStorage;
   const rawSet = Storage.prototype.setItem, rawRemove = Storage.prototype.removeItem;
+  const gate = $c("authGate");
+  function gateOn(on){ gate.hidden = !on; document.body.classList.toggle("gate-on", on); }
   function setStatus(en, th){ const el = $c("clStatus"); if (el) el.textContent = tt(en, th); }
-  if (typeof firebase === "undefined") { setStatus("Cloud sync is not available right now. Check the internet.", "ซิงค์คลาวด์ใช้ไม่ได้ตอนนี้ ตรวจสอบอินเทอร์เน็ต"); return; }
+  function agMsg(en, th){ $c("agMsg").textContent = en ? tt(en, th) : ""; }
+  if (typeof firebase === "undefined") { gateOn(false); setStatus("Cloud sync is not available right now. Check the internet.", "ซิงค์คลาวด์ใช้ไม่ได้ตอนนี้ ตรวจสอบอินเทอร์เน็ต"); return; }
   firebase.initializeApp({
     apiKey: "AIzaSyDwOO3J0raWvdkPdxB_pmv-q2bV0YCptNw",
     authDomain: "claog-9a5b8.firebaseapp.com",
@@ -1614,15 +1659,16 @@ body.soon-on{overflow:hidden!important}
     appId: "1:1073545915666:web:a7b2829f8ca608c6ba57cb"
   });
   const auth = firebase.auth(), db = firebase.firestore();
-  let user = null, timer = null, busy = false;
+  let user = null, timer = null, busy = false, mode = "in";
   const enc = k => encodeURIComponent(k).replace(/\./g, "%2E");
   const dec = id => decodeURIComponent(id);
   const col = () => db.collection("users").doc(user.uid).collection("kv");
   function getDirty(){ try { return JSON.parse(ls.getItem(DIRTY) || "{}") || {}; } catch(e) { return {}; } }
   function setDirty(d){ try { rawSet.call(ls, DIRTY, JSON.stringify(d)); } catch(e) {} }
   function mark(k, del){ const d = getDirty(); d[k] = del ? 0 : 1; setDirty(d); if (user) { clearTimeout(timer); timer = setTimeout(push, 1500); } }
-  Storage.prototype.setItem = function(k, v){ rawSet.call(this, k, v); if (this === ls && SYNC(String(k))) mark(String(k), false); };
-  Storage.prototype.removeItem = function(k){ rawRemove.call(this, k); if (this === ls && SYNC(String(k))) mark(String(k), true); };
+  Storage.prototype.setItem = function(k, v){ rawSet.call(this, k, v); if (this === ls && user && SYNC(String(k))) mark(String(k), false); };
+  Storage.prototype.removeItem = function(k){ rawRemove.call(this, k); if (this === ls && user && SYNC(String(k))) mark(String(k), true); };
+  function clearLocal(){ const del = []; for (let i = 0; i < ls.length; i++) { const k = ls.key(i); if (SYNC(k)) del.push(k); } del.forEach(k => rawRemove.call(ls, k)); rawRemove.call(ls, DIRTY); }
   async function push(){
     if (!user || busy) return; const d = getDirty(), keys = Object.keys(d); if (!keys.length) return;
     busy = true;
@@ -1634,13 +1680,17 @@ body.soon-on{overflow:hidden!important}
         await b.commit();
       }
       const now = getDirty(); keys.forEach(k => { if (now[k] === d[k]) delete now[k]; }); setDirty(now);
-      setStatus("Saved to the cloud ✓ " + new Date().toLocaleTimeString([], {hour: "2-digit", minute: "2-digit"}), "บันทึกในคลาวด์แล้ว ✓ " + new Date().toLocaleTimeString([], {hour: "2-digit", minute: "2-digit"}));
+      const tm = new Date().toLocaleTimeString([], {hour: "2-digit", minute: "2-digit"});
+      setStatus("Saved to the cloud ✓ " + tm, "บันทึกในคลาวด์แล้ว ✓ " + tm);
     } catch(e) { setStatus("Not saved to the cloud yet. It will try again when the internet is back.", "ยังไม่ได้บันทึกในคลาวด์ จะลองใหม่เมื่อมีอินเทอร์เน็ต"); }
     busy = false; if (Object.keys(getDirty()).length) { clearTimeout(timer); timer = setTimeout(push, 5000); }
   }
   async function firstSync(){
     setStatus("Syncing…", "กำลังซิงค์…");
-    await push();                                   /* local changes not yet uploaded go first */
+    const owner = ls.getItem(OWNER);
+    if (owner && owner !== user.uid) clearLocal();          /* another person's records stay theirs */
+    rawSet.call(ls, OWNER, user.uid);
+    await push();
     const snap = await col().get(), cloud = {};
     snap.forEach(doc => { cloud[dec(doc.id)] = doc.data().v; });
     const pending = getDirty(); let changed = false;
@@ -1652,25 +1702,75 @@ body.soon-on{overflow:hidden!important}
     sessionStorage.removeItem("cl-reloaded");
     setStatus("All your records are saved in the cloud ✓", "ข้อมูลทั้งหมดบันทึกในคลาวด์แล้ว ✓");
   }
-  function showUser(){
-    const inB = $c("clIn"), outB = $c("clOut"), info = $c("clInfo"); if (!inB) return;
-    inB.hidden = !!user; outB.hidden = !user;
-    inB.textContent = tt("Sign in with Google", "เข้าสู่ระบบด้วย Google"); outB.textContent = tt("Sign out", "ออกจากระบบ");
-    $c("clTitle").textContent = tt("Cloud sync", "ซิงค์คลาวด์");
-    info.textContent = user ? tt("Signed in as ", "เข้าสู่ระบบเป็น ") + (user.email || "") : tt("Sign in with Google to keep all your records safe in the cloud. Use the same account on any phone and your records come back.", "เข้าสู่ระบบด้วย Google เพื่อเก็บข้อมูลทั้งหมดไว้ในคลาวด์อย่างปลอดภัย ใช้บัญชีเดียวกันบนโทรศัพท์เครื่องใดก็ได้ ข้อมูลจะกลับมา");
-    if (!user) setStatus("", "");
+  function paint(){
+    const up = mode === "up";
+    $c("agTabIn").setAttribute("aria-selected", String(!up)); $c("agTabUp").setAttribute("aria-selected", String(up));
+    $c("agTabIn").textContent = tt("Sign in", "เข้าสู่ระบบ"); $c("agTabUp").textContent = tt("Sign up", "สมัครสมาชิก");
+    $c("agSub").textContent = tt("Your class records, safe in the cloud", "บันทึกชั้นเรียนของคุณ ปลอดภัยในคลาวด์");
+    $c("agGTxt").textContent = up ? tt("Sign up with Google", "สมัครด้วย Google") : tt("Sign in with Google", "เข้าสู่ระบบด้วย Google");
+    $c("agOr").textContent = tt("or with email", "หรือใช้อีเมล");
+    $c("agNameW").hidden = !up; $c("agNameL").textContent = tt("Your name", "ชื่อของคุณ");
+    $c("agMailL").textContent = tt("Email", "อีเมล"); $c("agPwL").textContent = up ? tt("Password (at least 6 characters)", "รหัสผ่าน (อย่างน้อย 6 ตัว)") : tt("Password", "รหัสผ่าน");
+    $c("agPw").autocomplete = up ? "new-password" : "current-password";
+    $c("agGo").textContent = up ? tt("Create account", "สร้างบัญชี") : tt("Sign in", "เข้าสู่ระบบ");
+    $c("agForgot").hidden = up; $c("agForgot").textContent = tt("Forgot password?", "ลืมรหัสผ่าน?");
+    $c("agLoad").textContent = tt("Loading…", "กำลังโหลด…");
+    $c("clOut") && ($c("clOut").textContent = tt("Sign out", "ออกจากระบบ"));
+    $c("clTitle") && ($c("clTitle").textContent = tt("Cloud sync", "ซิงค์คลาวด์"));
+    if ($c("clInfo")) $c("clInfo").textContent = user ? tt("Signed in as ", "เข้าสู่ระบบเป็น ") + (user.email || user.displayName || "") : "";
+    if ($c("clOut")) $c("clOut").hidden = !user;
   }
-  $c("clIn") && $c("clIn").addEventListener("click", async () => {
-    const pr = new firebase.auth.GoogleAuthProvider(); pr.setCustomParameters({prompt: "select_account"});
+  function errText(e){
+    const c = e && e.code || "";
+    if (c === "auth/invalid-email") return tt("Please check the email address.", "ตรวจสอบอีเมลอีกครั้ง");
+    if (c === "auth/missing-password" || c === "auth/weak-password") return tt("Password must be at least 6 characters.", "รหัสผ่านต้องมีอย่างน้อย 6 ตัว");
+    if (c === "auth/email-already-in-use") return tt("This email already has an account. Please sign in.", "อีเมลนี้มีบัญชีแล้ว กรุณาเข้าสู่ระบบ");
+    if (c === "auth/invalid-credential" || c === "auth/wrong-password" || c === "auth/user-not-found") return tt("Email or password is wrong.", "อีเมลหรือรหัสผ่านไม่ถูกต้อง");
+    if (c === "auth/too-many-requests") return tt("Too many tries. Please wait a little.", "ลองหลายครั้งเกินไป รอสักครู่");
+    if (c === "auth/network-request-failed") return tt("No internet. Please check your connection.", "ไม่มีอินเทอร์เน็ต ตรวจสอบการเชื่อมต่อ");
+    return tt("Something went wrong. Please try again.", "เกิดข้อผิดพลาด ลองอีกครั้ง");
+  }
+  $c("agTabIn").addEventListener("click", () => { mode = "in"; agMsg(); paint(); });
+  $c("agTabUp").addEventListener("click", () => { mode = "up"; agMsg(); paint(); });
+  $c("agG").addEventListener("click", async () => {
+    agMsg(); const pr = new firebase.auth.GoogleAuthProvider(); pr.setCustomParameters({prompt: "select_account"});
     try { await auth.signInWithPopup(pr); }
-    catch(e) { if (e && (e.code === "auth/popup-blocked" || e.code === "auth/operation-not-supported-in-this-environment")) { try { await auth.signInWithRedirect(pr); } catch(_) {} }
-      else if (!e || e.code !== "auth/popup-closed-by-user") setStatus("Sign-in did not work. Please try again.", "เข้าสู่ระบบไม่สำเร็จ ลองอีกครั้ง"); }
+    catch(e) { const c = e && e.code;
+      if (c === "auth/popup-blocked" || c === "auth/operation-not-supported-in-this-environment" || c === "auth/cancelled-popup-request") { try { await auth.signInWithRedirect(pr); } catch(x) { $c("agMsg").textContent = errText(x); } }
+      else if (c !== "auth/popup-closed-by-user") $c("agMsg").textContent = errText(e); }
   });
-  $c("clOut") && $c("clOut").addEventListener("click", async () => { await push(); await auth.signOut(); });
-  auth.onAuthStateChanged(u => { user = u; showUser(); if (u) firstSync().catch(() => setStatus("Could not reach the cloud. Your records are still on this phone.", "เชื่อมต่อคลาวด์ไม่ได้ ข้อมูลยังอยู่ในโทรศัพท์เครื่องนี้")); });
+  $c("agEm").addEventListener("submit", async ev => {
+    ev.preventDefault(); agMsg();
+    const mail = $c("agMail").value.trim(), pw = $c("agPw").value, nm = $c("agName").value.trim();
+    $c("agGo").disabled = true;
+    try {
+      if (mode === "up") { const r = await auth.createUserWithEmailAndPassword(mail, pw); if (nm) await r.user.updateProfile({displayName: nm}); }
+      else await auth.signInWithEmailAndPassword(mail, pw);
+    } catch(e) { $c("agMsg").textContent = errText(e); }
+    $c("agGo").disabled = false;
+  });
+  $c("agForgot").addEventListener("click", async () => {
+    const mail = $c("agMail").value.trim();
+    if (!mail) { agMsg("Write your email above, then tap this again.", "ใส่อีเมลด้านบน แล้วกดอีกครั้ง"); return; }
+    try { await auth.sendPasswordResetEmail(mail); agMsg("We sent a reset link to your email.", "ส่งลิงก์ตั้งรหัสผ่านใหม่ไปที่อีเมลแล้ว"); }
+    catch(e) { $c("agMsg").textContent = errText(e); }
+  });
+  document.querySelectorAll("[data-gl]").forEach(b => b.addEventListener("click", () => { if (typeof setLang2 === "function") setLang2(b.dataset.gl); else { try { ls.setItem("lang", b.dataset.gl); } catch(e) {} } setTimeout(paint, 30); }));
+  $c("clOut") && $c("clOut").addEventListener("click", async () => {
+    if (!confirm(tt("Sign out? Your records stay safe in the cloud and come back when you sign in again.", "ออกจากระบบ? ข้อมูลของคุณปลอดภัยในคลาวด์ และจะกลับมาเมื่อเข้าสู่ระบบอีกครั้ง"))) return;
+    await push(); if (Object.keys(getDirty()).length) { alert(tt("Some records are not in the cloud yet. Connect to the internet and try again.", "ข้อมูลบางส่วนยังไม่อยู่ในคลาวด์ เชื่อมต่ออินเทอร์เน็ตแล้วลองอีกครั้ง")); return; }
+    clearLocal(); rawRemove.call(ls, OWNER); await auth.signOut(); location.reload();
+  });
+  auth.getRedirectResult().catch(e => { $c("agMsg").textContent = errText(e); });
+  auth.onAuthStateChanged(u => {
+    user = u; $c("agLoad").hidden = true; $c("agForm").hidden = false; paint();
+    gateOn(!u);
+    if (u) firstSync().catch(() => setStatus("Could not reach the cloud. Your records are still on this phone.", "เชื่อมต่อคลาวด์ไม่ได้ ข้อมูลยังอยู่ในโทรศัพท์เครื่องนี้"));
+  });
   window.addEventListener("online", () => push());
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") push(); });
-  document.addEventListener("click", e => { if (e.target.closest && e.target.closest("#langPop button,#langTog")) setTimeout(showUser, 50); });
+  document.addEventListener("click", e => { if (e.target.closest && e.target.closest("#langPop button,#langTog")) setTimeout(paint, 50); });
+  document.body.classList.add("gate-on");
 })();
 </script>
 <script>
