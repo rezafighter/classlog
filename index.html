@@ -726,7 +726,7 @@ function toast(msg, undo){ const t = $("toast"); $("toastMsg").textContent = msg
 /* LIST ENTRANCE (once) */
 (function fxEnter(){ const l = $("list"); if (!l) return; l.classList.add("fxenter"); setTimeout(() => l.classList.remove("fxenter"), 1600); })();
 /* TIMETABLE */
-const TT_DRESS = {1:["Black POLO","#1b1b1b"],2:["Pink POLO","#f39cc4"],3:["Sport / Purple","#7b3fa6"],4:["White POLO","#ffffff"],5:["Thai dress","#c9a227"]};
+const TT_DRESS = {1:["Purple","#7b3fa6"],2:["Pink + Jacket","#f39cc4"],3:["Sport / Purple","#7b3fa6"],4:["White","#ffffff"],5:["Thai dress","#c9a227"]};
 let ttEditing = false;
 const TT_COL = {peach:["#f9c9a6","#6b3412"],sky:["#9ad8f6","#0b4a6b"],green:["#9be585","#1f5512"],pink:["#f39cec","#6d1468"],yellow:["#fff27a","#5e5200"],lav:["#cfb2ec","#3f1d66"],lilac:["#e6dcf4","#3f1d66"],mint:["#d9f5e3","#0f6b3a"],gray:["#ececec","#3a3a3a"]};
 const TT_TYPE = {teach:"Teaching",asst:"Assistant",duty:"Duty",home:"Homeroom"};
@@ -738,7 +738,7 @@ function ttSave(){ try { localStorage.setItem("tt", JSON.stringify(TT)); } catch
 function ttMin(t){ const [h,m] = String(t).split(":").map(Number); return h * 60 + (m || 0); }
 function ttFmt(t){ const [h,m] = String(t).split(":").map(Number); if (typeof LANG !== "undefined" && LANG === "th") return String(h).padStart(2,"0") + ":" + String(m).padStart(2,"0") + " น."; const ap = h >= 12 ? "pm" : "am"; return ((h + 11) % 12 + 1) + ":" + String(m).padStart(2,"0") + " " + ap; }
 function ttDayItems(d){ return TT.items.filter(x => +x.d === d).sort((a,b) => ttMin(a.s) - ttMin(b.s)); }
-const TT_DRESS_TH = {1:"โปโลสีดำ",2:"โปโลสีชมพู",3:"ชุดกีฬา / เสื้อม่วง",4:"โปโลสีขาว",5:"ชุดไทย"};
+const TT_DRESS_TH = {1:"ชุดสีม่วง",2:"ชุดสีชมพู + เสื้อคลุม",3:"ชุดกีฬา / เสื้อม่วง",4:"ชุดสีขาว",5:"ชุดไทย"};
 function ttDress(d){ const o = (TT.dress && TT.dress[d]) || TT_DRESS[d]; return (TT.dress && TT.dress[d]) ? o : [th_(o[0], TT_DRESS_TH[d]), o[1]]; }
 function ttLabel(x){ return [x.title, x.cls].filter(Boolean).join(" · "); }
 function ttColor(x){ return x.t === "asst" ? "#c8102e" : x.t === "duty" ? "#e5007e" : (TT_COL[x.c] || TT_COL.gray)[0]; }
