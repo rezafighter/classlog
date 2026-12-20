@@ -726,7 +726,7 @@ function toast(msg, undo){ const t = $("toast"); $("toastMsg").textContent = msg
 /* LIST ENTRANCE (once) */
 (function fxEnter(){ const l = $("list"); if (!l) return; l.classList.add("fxenter"); setTimeout(() => l.classList.remove("fxenter"), 1600); })();
 /* TIMETABLE */
-const TT_DRESS = {1:["Purple","#7b3fa6"],2:["Pink + Jacket","#f39cc4"],3:["Sport / Purple","#7b3fa6"],4:["White","#ffffff"],5:["Thai dress","#c9a227"]};
+const TT_DRESS = {};
 let ttEditing = false;
 const TT_COL = {peach:["#f9c9a6","#6b3412"],sky:["#9ad8f6","#0b4a6b"],green:["#9be585","#1f5512"],pink:["#f39cec","#6d1468"],yellow:["#fff27a","#5e5200"],lav:["#cfb2ec","#3f1d66"],lilac:["#e6dcf4","#3f1d66"],mint:["#d9f5e3","#0f6b3a"],gray:["#ececec","#3a3a3a"]};
 const TT_TYPE = {teach:"Teaching",asst:"Assistant",duty:"Duty",home:"Homeroom"};
@@ -739,7 +739,12 @@ function ttMin(t){ const [h,m] = String(t).split(":").map(Number); return h * 60
 function ttFmt(t){ const [h,m] = String(t).split(":").map(Number); if (typeof LANG !== "undefined" && LANG === "th") return String(h).padStart(2,"0") + ":" + String(m).padStart(2,"0") + " น."; const ap = h >= 12 ? "pm" : "am"; return ((h + 11) % 12 + 1) + ":" + String(m).padStart(2,"0") + " " + ap; }
 function ttDayItems(d){ return TT.items.filter(x => +x.d === d).sort((a,b) => ttMin(a.s) - ttMin(b.s)); }
 const TT_DRESS_TH = {1:"ชุดสีม่วง",2:"ชุดสีชมพู + เสื้อคลุม",3:"ชุดกีฬา / เสื้อม่วง",4:"ชุดสีขาว",5:"ชุดไทย"};
-function ttDress(d){ const o = (TT.dress && TT.dress[d]) || TT_DRESS[d]; return (TT.dress && TT.dress[d]) ? o : [th_(o[0], TT_DRESS_TH[d]), o[1]]; }
+const TT_DRESS_COL = [[/purple|violet|ม่วง|بنفش|پرپل/i,"#7b3fa6"],[/pink|ชมพู|پینک|صورتی/i,"#f39cc4"],[/white|ขาว|سفید|وایت/i,"#ffffff"],[/black|ดำ|مشکی|بلک/i,"#1b1b1b"],[/blue|ฟ้า|น้ำเงิน|آبی/i,"#2e6da4"],[/green|เขียว|سبز/i,"#2e9e5b"],[/red|แดง|قرمز/i,"#c0262d"],[/yellow|เหลือง|زرد/i,"#e6b800"],[/orange|ส้ม|نارنجی/i,"#f08a24"],[/thai|ไทย|تای/i,"#c9a227"],[/sport|กีฬา|ورزش/i,"#2459b5"]];
+const ttDressCol = n => { for (const [re, c] of TT_DRESS_COL) if (re.test(n)) return c; return "#9aa3ad"; };
+function ttDress(d){ const o = TT.dress && TT.dress[d]; return o && o[0] ? o : null; }
+const ttDressHtml = o => o ? `<i style="background:${o[1]}"></i>${esc(o[0])}` : "";
+function ttSetDress(d){ const cur = ttDress(d), v = prompt(th_("Dress for " + DAYN[d] + " (leave empty to clear)", "ชุดวัน" + ["","จันทร์","อังคาร","พุธ","พฤหัสบดี","ศุกร์"][d] + " (เว้นว่างเพื่อลบ)"), cur ? cur[0] : ""); if (v === null) return;
+  const name = v.trim().slice(0, 30); TT.dress = TT.dress || {}; if (name) TT.dress[d] = [name, ttDressCol(name)]; else delete TT.dress[d]; ttSave(); renderTT(); try { renderTTCard(); } catch(e) {} }
 function ttLabel(x){ return [x.title, x.cls].filter(Boolean).join(" · "); }
 function ttColor(x){ return x.t === "asst" ? "#c8102e" : x.t === "duty" ? "#e5007e" : (TT_COL[x.c] || TT_COL.gray)[0]; }
 function ttTag(x){ return x.t === "asst" ? `<span class="tttag asst">${esc(th_("Asst","ผู้ช่วย"))}</span>` : x.t === "duty" ? `<span class="tttag duty">${esc(th_("Duty","เวร"))}</span>` : ""; }
@@ -748,7 +753,7 @@ function renderTT(){
   const TD = ["","จ.","อ.","พ.","พฤ.","ศ."], TF = ["","วันจันทร์","วันอังคาร","วันพุธ","วันพฤหัสบดี","วันศุกร์"];
   $("ttDays").innerHTML = [1,2,3,4,5].map(d => `<button role="tab" data-d="${d}" aria-selected="${d === ttDay}">${esc(th_(DAYN[d].slice(0,3), TD[d]))}</button>`).join("");
   $("ttDayName").textContent = th_(DAYN[ttDay], TF[ttDay]);
-  const dr = ttDress(ttDay); $("ttDressChip").innerHTML = `<i style="background:${dr[1]}"></i>${esc(dr[0])}`;
+  const dr = ttDress(ttDay); $("ttDressChip").innerHTML = dr ? ttDressHtml(dr) : (ttEditing ? esc(th_("+ Add dress", "+ เพิ่มชุด")) : ""); $("ttDressChip").hidden = !dr && !ttEditing; $("ttDressChip").style.cursor = ttEditing ? "pointer" : "";
   $("ttEdit").textContent = ttEditing ? th_("Done","เสร็จ") : th_("Edit","แก้ไข"); $("ttEdit").setAttribute("aria-pressed", ttEditing); $("ttAddBox").hidden = !ttEditing;
   const now = new Date(), mins = now.getHours() * 60 + now.getMinutes(), today = now.getDay() === ttDay;
   const list = ttDayItems(ttDay); let html = "", lineDone = !today;
@@ -764,13 +769,20 @@ function renderTTCard(){
   let next = items.find(x => ttMin(x.s) > mins), nextDay = null;
   if (!cur && !next && has) { for (let k = 1; k <= 7; k++) { const dd = (wd + k) % 7; if (dd >= 1 && dd <= 5) { const it = ttDayItems(dd); if (it.length) { next = it[0]; nextDay = dd; break; } } } }
   const dressDay = (wd >= 1 && wd <= 5) ? wd : (nextDay || 1), dr = ttDress(dressDay);
-  $("ttChip").innerHTML = `<i style="background:${dr[1]}"></i>${esc(dr[0])}`;
+  $("ttChip").innerHTML = ttDressHtml(dr); $("ttChip").hidden = !dr;
   const show = cur || next;
   if (!has || !show) { $("ttBar").style.background = "#d9b8ff"; $("ttLbl").textContent = has ? th_("Timetable", "ตารางสอน") : th_("My timetable", "ตารางสอนของฉัน"); $("ttTitle").textContent = has ? th_("No classes left", "ไม่มีคาบแล้ว") : th_("Add your timetable", "เพิ่มตารางสอน"); return; }
   $("ttBar").style.background = ttColor(show);
   $("ttLbl").textContent = cur ? th_("Now", "ตอนนี้") + " · " + th_("until ", "ถึง ") + ttFmt(cur.e) : th_("Next", "ถัดไป") + " · " + (nextDay ? th_(DAYN[nextDay].slice(0,3) + " ", ["","จ. ","อ. ","พ. ","พฤ. ","ศ. "][nextDay]) : "") + ttFmt(next.s);
   $("ttTitle").textContent = ttLabel(show) || TT_TYPE[show.t];
 }
+$("ttDressChip").addEventListener("click", () => { if (ttEditing) ttSetDress(ttDay); });
+function ttDressImport(){ const m = location.hash.match(/^#dress=([A-Za-z0-9_\-]+)$/); if (!m) return;
+  try { const j = JSON.parse(decodeURIComponent(escape(atob(m[1].replace(/-/g,"+").replace(/_/g,"/"))))); if (!j || typeof j !== "object") throw 0;
+    if (confirm("Save these dress codes on this device?")) { TT.dress = TT.dress || {}; for (let d = 1; d <= 5; d++) { const n = j[d] ? String(j[d]).trim().slice(0, 30) : ""; if (n) TT.dress[d] = [n, ttDressCol(n)]; } ttSave(); }
+  } catch(e) {}
+  history.replaceState(null, "", location.pathname + location.search); try { renderTTCard(); renderTT(); } catch(e) {} }
+ttDressImport(); addEventListener("hashchange", ttDressImport);
 function openTT(){ ttEditing = false; ttDay = Math.min(5, Math.max(1, new Date().getDay() || 1)); renderTT(); $("tt").style.display = "block"; window.scrollTo({top:0}); }
 $("ttCard").addEventListener("click", openTT);
 $("ttClose").addEventListener("click", () => { $("tt").style.display = "none"; renderTTCard(); });
@@ -786,7 +798,7 @@ $("tfAdd").addEventListener("click", () => { const x = {d:+$("tfDay").value, t:$
 function ttImport(){ const m = location.hash.match(/^#tt=([A-Za-z0-9_\-]+)$/); if (!m) return;
   try { const j = JSON.parse(decodeURIComponent(escape(atob(m[1].replace(/-/g,"+").replace(/_/g,"/"))))); if (!j || !Array.isArray(j.items)) throw 0;
     j.items = j.items.filter(x => x && x.d >= 1 && x.d <= 5 && /^\d\d:\d\d$/.test(x.s) && /^\d\d:\d\d$/.test(x.e) && TT_TYPE[x.t]).map(x => ({d:+x.d,t:x.t,s:x.s,e:x.e,title:String(x.title||"").slice(0,40),cls:String(x.cls||"").slice(0,30),c:TT_COL[x.c] ? x.c : "gray"}));
-    if (!TT.items.length || confirm("Replace your timetable with the one in this link?")) { TT = {items:j.items}; ttSave(); }
+    if (!TT.items.length || confirm("Replace your timetable with the one in this link?")) { TT = {items:j.items, dress:TT.dress}; ttSave(); }
   } catch(e) {}
   history.replaceState(null, "", location.pathname + location.search); try { renderTTCard(); } catch(e) {} }
 ttImport(); addEventListener("hashchange", ttImport);
@@ -1365,12 +1377,12 @@ body{background:radial-gradient(1200px 600px at 110% -10%,light-dark(#efe4fb,#2a
 .lgpop button{min-height:38px;min-width:58px;padding:0 14px;border-radius:999px;background:transparent;color:#fff;border:0;font-weight:800;font-size:15px}
 .lgpop button[aria-pressed=true]{background:#fff;color:#6b2c91;box-shadow:0 2px 6px rgba(0,0,0,.2)}
 /* ===== COPYRIGHT ===== */
-.cr3{display:flex;align-items:center;justify-content:center;gap:9px;padding:26px 16px 34px;color:light-dark(#3b2a4d,#e6dcf2)}
-.cr3 .cri{flex:none;color:light-dark(#3b2a4d,#e6dcf2)}
+.cr3{display:flex;align-items:center;justify-content:center;gap:6px;padding:6px 16px 4px;margin-top:auto;color:light-dark(#3b2a4d,#e6dcf2)}
+.cr3 .cri{flex:none;width:16px;height:16px;color:light-dark(#3b2a4d,#e6dcf2)}
 .crx{display:flex;flex-direction:column;line-height:1.25}
-.crt1{font-size:11px;font-weight:300;letter-spacing:.38em;text-transform:uppercase}
-.crt2{font-size:11px;font-weight:300;letter-spacing:.03em;margin-top:2px;opacity:.85}
-@media (max-width:360px){.crt1{letter-spacing:.3em}}
+.crt1{font-size:8px;font-weight:300;letter-spacing:.3em;text-transform:uppercase}
+.crt2{font-size:8px;font-weight:300;letter-spacing:.03em;margin-top:1px;opacity:.85}
+@media (max-width:360px){.crt1{letter-spacing:.24em}}
 /* ===== PROFILE ===== */
 .pavbtn{margin-left:auto;flex:none;width:58px;height:58px;padding:0;border-radius:50%;background:none;border:0;box-shadow:none;min-height:0}
 .pav{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;overflow:hidden;color:#fff;background:rgba(255,255,255,.2);border:3px solid rgba(255,255,255,.9);box-shadow:0 4px 14px rgba(0,0,0,.25)}
