@@ -154,6 +154,10 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--or);outline-off
 <button class="mi" data-go="man"><span class="mic g4"><svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>Class setup</button>
 <button class="mi" data-go="help"><span class="mic g5"><svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M12 7v7m-3-3 3 3 3-3"/></svg></span>How to install</button>
 <p class="empty" id="menuMsg" aria-live="polite"></p>
+<section class="sec bk" id="cloudBox" aria-label="Cloud sync"><h3 class="mh"><span class="mic g6"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9z"/><path d="M9 14l2 2 4-4"/></svg></span><span id="clTitle">Cloud sync</span></h3>
+<p class="empty" id="clInfo">Sign in with Google to keep all your records safe in the cloud. Use the same account on any phone and your records come back.</p>
+<p class="empty" id="clStatus" aria-live="polite"></p>
+<div class="bkrow"><button id="clIn" class="main">Sign in with Google</button><button id="clOut" hidden>Sign out</button></div></section>
 <section class="sec bk" id="bkBox" aria-label="Backup"><h3 class="mh"><span class="mic g6"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9z"/><path d="M12 12v6M9 15l3-3 3 3"/></svg></span>Backup</h3>
 <p class="empty" id="bkInfo">Save a copy of all your records to Google Drive, so nothing is lost if this phone is changed or cleared.</p>
 <p class="empty" id="bkProt" aria-live="polite"></p>
@@ -1588,6 +1592,87 @@ body.soon-on{overflow:hidden!important}
   <div class="sby">
     <a class="sig" href="https://www.instagram.com/rezafighter/" target="_blank" rel="noopener"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg>@rezafighter</a></div>
 </div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+/* Cloud sync: keeps every Class Log record (the same keys the backup uses) in Firestore under users/{uid}/kv. Each user sees only their own data (Firestore rules). */
+(function(){
+  const $c = id => document.getElementById(id);
+  const tt = (e, t) => (typeof LANG !== "undefined" && LANG === "th") ? t : e;
+  const SYNC = k => typeof BK_KEYS === "function" && BK_KEYS(k);
+  const DIRTY = "cl-dirty", ls = window.localStorage;
+  const rawSet = Storage.prototype.setItem, rawRemove = Storage.prototype.removeItem;
+  function setStatus(en, th){ const el = $c("clStatus"); if (el) el.textContent = tt(en, th); }
+  if (typeof firebase === "undefined") { setStatus("Cloud sync is not available right now. Check the internet.", "ซิงค์คลาวด์ใช้ไม่ได้ตอนนี้ ตรวจสอบอินเทอร์เน็ต"); return; }
+  firebase.initializeApp({
+    apiKey: "AIzaSyDwOO3J0raWvdkPdxB_pmv-q2bV0YCptNw",
+    authDomain: "claog-9a5b8.firebaseapp.com",
+    projectId: "claog-9a5b8",
+    storageBucket: "claog-9a5b8.firebasestorage.app",
+    messagingSenderId: "1073545915666",
+    appId: "1:1073545915666:web:a7b2829f8ca608c6ba57cb"
+  });
+  const auth = firebase.auth(), db = firebase.firestore();
+  let user = null, timer = null, busy = false;
+  const enc = k => encodeURIComponent(k).replace(/\./g, "%2E");
+  const dec = id => decodeURIComponent(id);
+  const col = () => db.collection("users").doc(user.uid).collection("kv");
+  function getDirty(){ try { return JSON.parse(ls.getItem(DIRTY) || "{}") || {}; } catch(e) { return {}; } }
+  function setDirty(d){ try { rawSet.call(ls, DIRTY, JSON.stringify(d)); } catch(e) {} }
+  function mark(k, del){ const d = getDirty(); d[k] = del ? 0 : 1; setDirty(d); if (user) { clearTimeout(timer); timer = setTimeout(push, 1500); } }
+  Storage.prototype.setItem = function(k, v){ rawSet.call(this, k, v); if (this === ls && SYNC(String(k))) mark(String(k), false); };
+  Storage.prototype.removeItem = function(k){ rawRemove.call(this, k); if (this === ls && SYNC(String(k))) mark(String(k), true); };
+  async function push(){
+    if (!user || busy) return; const d = getDirty(), keys = Object.keys(d); if (!keys.length) return;
+    busy = true;
+    try {
+      for (let i = 0; i < keys.length; i += 400) {
+        const b = db.batch();
+        keys.slice(i, i + 400).forEach(k => { const ref = col().doc(enc(k)); const v = ls.getItem(k);
+          if (d[k] === 0 || v === null) b.delete(ref); else b.set(ref, {v: v, t: firebase.firestore.FieldValue.serverTimestamp()}); });
+        await b.commit();
+      }
+      const now = getDirty(); keys.forEach(k => { if (now[k] === d[k]) delete now[k]; }); setDirty(now);
+      setStatus("Saved to the cloud ✓ " + new Date().toLocaleTimeString([], {hour: "2-digit", minute: "2-digit"}), "บันทึกในคลาวด์แล้ว ✓ " + new Date().toLocaleTimeString([], {hour: "2-digit", minute: "2-digit"}));
+    } catch(e) { setStatus("Not saved to the cloud yet. It will try again when the internet is back.", "ยังไม่ได้บันทึกในคลาวด์ จะลองใหม่เมื่อมีอินเทอร์เน็ต"); }
+    busy = false; if (Object.keys(getDirty()).length) { clearTimeout(timer); timer = setTimeout(push, 5000); }
+  }
+  async function firstSync(){
+    setStatus("Syncing…", "กำลังซิงค์…");
+    await push();                                   /* local changes not yet uploaded go first */
+    const snap = await col().get(), cloud = {};
+    snap.forEach(doc => { cloud[dec(doc.id)] = doc.data().v; });
+    const pending = getDirty(); let changed = false;
+    Object.entries(cloud).forEach(([k, v]) => { if (SYNC(k) && !(k in pending) && typeof v === "string" && ls.getItem(k) !== v) { rawSet.call(ls, k, v); changed = true; } });
+    const d = getDirty();
+    for (let i = 0; i < ls.length; i++) { const k = ls.key(i); if (SYNC(k) && !(k in cloud)) d[k] = 1; }
+    setDirty(d); await push();
+    if (changed && !sessionStorage.getItem("cl-reloaded")) { sessionStorage.setItem("cl-reloaded", "1"); location.reload(); return; }
+    sessionStorage.removeItem("cl-reloaded");
+    setStatus("All your records are saved in the cloud ✓", "ข้อมูลทั้งหมดบันทึกในคลาวด์แล้ว ✓");
+  }
+  function showUser(){
+    const inB = $c("clIn"), outB = $c("clOut"), info = $c("clInfo"); if (!inB) return;
+    inB.hidden = !!user; outB.hidden = !user;
+    inB.textContent = tt("Sign in with Google", "เข้าสู่ระบบด้วย Google"); outB.textContent = tt("Sign out", "ออกจากระบบ");
+    $c("clTitle").textContent = tt("Cloud sync", "ซิงค์คลาวด์");
+    info.textContent = user ? tt("Signed in as ", "เข้าสู่ระบบเป็น ") + (user.email || "") : tt("Sign in with Google to keep all your records safe in the cloud. Use the same account on any phone and your records come back.", "เข้าสู่ระบบด้วย Google เพื่อเก็บข้อมูลทั้งหมดไว้ในคลาวด์อย่างปลอดภัย ใช้บัญชีเดียวกันบนโทรศัพท์เครื่องใดก็ได้ ข้อมูลจะกลับมา");
+    if (!user) setStatus("", "");
+  }
+  $c("clIn") && $c("clIn").addEventListener("click", async () => {
+    const pr = new firebase.auth.GoogleAuthProvider(); pr.setCustomParameters({prompt: "select_account"});
+    try { await auth.signInWithPopup(pr); }
+    catch(e) { if (e && (e.code === "auth/popup-blocked" || e.code === "auth/operation-not-supported-in-this-environment")) { try { await auth.signInWithRedirect(pr); } catch(_) {} }
+      else if (!e || e.code !== "auth/popup-closed-by-user") setStatus("Sign-in did not work. Please try again.", "เข้าสู่ระบบไม่สำเร็จ ลองอีกครั้ง"); }
+  });
+  $c("clOut") && $c("clOut").addEventListener("click", async () => { await push(); await auth.signOut(); });
+  auth.onAuthStateChanged(u => { user = u; showUser(); if (u) firstSync().catch(() => setStatus("Could not reach the cloud. Your records are still on this phone.", "เชื่อมต่อคลาวด์ไม่ได้ ข้อมูลยังอยู่ในโทรศัพท์เครื่องนี้")); });
+  window.addEventListener("online", () => push());
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") push(); });
+  document.addEventListener("click", e => { if (e.target.closest && e.target.closest("#langPop button,#langTog")) setTimeout(showUser, 50); });
+})();
+</script>
 <script>
 const COMING_SOON = false;
 (function(){ if (!COMING_SOON) return; const o = document.getElementById("soon"); o.hidden = false; document.body.classList.add("soon-on");
