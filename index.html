@@ -71,8 +71,6 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--or);outline-off
 .st .nmr{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .pts{display:inline-flex;align-items:center;padding:2px 7px;border-radius:999px;font-size:11.5px;font-weight:800;line-height:1.4;letter-spacing:.2px}
 .pts.pos{background:#e3f7ea;color:#137a3c}.pts.neg{background:#fde4e4;color:#b42323}
-.st .av[data-file]{cursor:pointer;position:relative}
-.st .av[data-file]:after{content:"";position:absolute;right:-3px;bottom:-3px;width:14px;height:14px;border-radius:50%;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236b2c91' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M4 7h16M4 12h16M4 17h10'/%3E%3C/svg%3E") center/9px no-repeat;box-shadow:0 1px 3px rgba(0,0,0,.3)}
 #sf{position:fixed;inset:0;z-index:30;background:#f6f3fb;display:flex;flex-direction:column}
 #sf[hidden]{display:none}
 #sf .sfbar{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;background:linear-gradient(135deg,#8b3fc0,#5a2290);color:#fff}
@@ -100,6 +98,17 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--or);outline-off
 #sf .sfrr{color:#6a5a7a;text-align:right}#sf .sfrr i{color:#b0a3bf}
 #sf .sfnav{padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid #e7e0f0;display:flex;justify-content:center}
 #sf .sfnav button{border:0;border-radius:999px;padding:12px 22px;font:inherit;font-weight:800;color:#fff;background:linear-gradient(160deg,#06c755,#04a648);cursor:pointer;min-width:200px}
+.sfsh{margin:26px 0 2px;font-size:17px}
+#sfsP{margin:2px 0 4px!important;padding:0!important}
+.sflist{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.sfrow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--card,#fff);border:1px solid var(--line,#e7e0f0);border-radius:16px;padding:10px 12px;font:inherit;color:inherit;cursor:pointer;box-shadow:0 4px 12px -8px rgba(60,20,90,.35)}
+.sfrow:active{transform:scale(.99)}
+.sfrow .av{width:38px;height:38px;border-radius:13px;font-size:17px}
+.sfrow .sfn{flex:1;display:flex;flex-direction:column;font-weight:700;font-size:16px;line-height:1.2}
+.sfrow .sfn small{font-weight:500;font-size:12px;color:var(--soft,#8a7a9a)}
+.pts.zero{background:#efeaf5;color:#8a7a9a}
+.chev{font-size:22px;line-height:1;color:#a28fbd;font-weight:700}
+.hrow[data-name]{cursor:pointer}.hrow .hn .chev{font-size:17px;vertical-align:-1px;margin-left:2px}
 </style>
 <style>
 .hs{display:grid;grid-template-columns:1fr auto;gap:4px 10px;font-size:14px;margin:6px 0 14px}
@@ -220,6 +229,8 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--or);outline-off
   <label>Action taken<input id="iAct" placeholder="e.g. Warning given, talked to student, first aid"></label>
   <button class="addInc" id="iAdd">Add incident</button>
   <div id="incList"></div>
+  <h3 class="sfsh" id="sfsH">Student files</h3><p class="empty" id="sfsP">Behaviour points, attendance and notes for each student. Tap a name to open.</p>
+  <div id="sfList" class="sflist"></div>
 </section>
 <div style="height:24px"></div></main>
 <div id="menu" class="menu" hidden><div class="mback" id="menuBack"></div><nav class="mpanel" aria-label="Menu">
@@ -425,7 +436,7 @@ let VIEW = (function(){ try { return localStorage.getItem("view") || "cmp"; } ca
 const subLine = i => "#" + (i+1) + (rec.t[i] ? " · " + rec.t[i] : "") + (rec.note[i] ? " · " + rec.note[i] : "");
 function cardHtml(n,i){
   const s = st(i);
-  return `<div class="st${OPEN.has(i) ? " open" : ""}" data-i="${i}"><div class="h"><span class="av av${i%6}" role="button" tabindex="0" data-file="${i}" aria-label="${esc(n)}: ${th_("open student file","เปิดแฟ้มนักเรียน")}">${esc((n.trim()[0]||"?").toUpperCase())}</span><span class="nm"><span class="nmr">${esc(n)}${ptsChip(n)}</span><small class="n">${subLine(i)}</small></span><button class="rm" aria-label="Remove ${esc(n)}">Remove</button></div>
+  return `<div class="st${OPEN.has(i) ? " open" : ""}" data-i="${i}"><div class="h"><span class="av av${i%6}">${esc((n.trim()[0]||"?").toUpperCase())}</span><span class="nm"><span class="nmr">${esc(n)}${ptsChip(n)}</span><small class="n">${subLine(i)}</small></span><button class="rm" aria-label="Remove ${esc(n)}">Remove</button></div>
     <div class="seg">${["P","A","L"].map(k => `<button class="${k} ${s===k?"on":""}" data-v="${k}" aria-pressed="${s===k}">${SICON[k]}<span class="w">${WORD[k]}</span></button>`).join("")}</div>
     <div class="ex">${s==="L" || s==="A" ? `<input type="time" data-act="t" aria-label="${s==="A" ? "Absent at" : "Arrived at"}, ${esc(n)}" value="${esc(rec.t[i]||"")}">` : ""}
       <input type="text" data-act="note" placeholder="${s==="A" ? th_("Reason for absence","สาเหตุที่ขาด") : th_("Note","หมายเหตุ")}" aria-label="Note, ${esc(n)}" value="${esc(rec.note[i]||"")}"></div></div>`;
@@ -439,7 +450,7 @@ function classDays(){ const pre = "c-" + CLS.id + "-", out = [];
   const seen = {}; return out.filter(o => seen[o.d] ? false : (seen[o.d] = 1)).sort((a, b) => a.d < b.d ? 1 : -1); }
 function calcPts(){ PTS = {}; classDays().forEach(({x}) => { const nm = x.names || NAMES; (x.inc || []).forEach(v => { const n = nm[+v.who]; if (+v.who < 0 || !n) return; PTS[n] = (PTS[n] || 0) + ptv(v.kind); }); }); }
 function ptsChip(n){ const p = PTS[n] || 0; if (!p) return ""; return `<span class="pts ${p > 0 ? "pos" : "neg"}" title="${th_("Behaviour points", "คะแนนพฤติกรรม")}">${p > 0 ? "★ +" + p : "▼ " + p}</span>`; }
-function refreshPts(){ calcPts(); document.querySelectorAll("#list .st").forEach(cd => { const i = +cd.dataset.i, r = cd.querySelector(".nmr"); if (!r) return; const old = r.querySelector(".pts"); if (old) old.remove(); r.insertAdjacentHTML("beforeend", ptsChip(NAMES[i])); }); }
+function refreshPts(){ calcPts(); renderFiles(); document.querySelectorAll("#list .st").forEach(cd => { const i = +cd.dataset.i, r = cd.querySelector(".nmr"); if (!r) return; const old = r.querySelector(".pts"); if (old) old.remove(); r.insertAdjacentHTML("beforeend", ptsChip(NAMES[i])); }); }
 function studentFile(name){ const th = LANG === "th", days = classDays(), inc = [], abs = [], late = []; let n = 0, P = 0, good = 0, bad = 0;
   days.forEach(({d, x}) => { const nm = x.names || NAMES, i = nm.indexOf(name); if (i < 0) return; n++;
     const v = nv((x.s || {})[i] || "P"); if (v === "P") P++; else if (v === "A") abs.push({d, t: (x.t || {})[i] || "", r: (x.note || {})[i] || ""}); else { P++; late.push({d, t: (x.t || {})[i] || "", r: (x.note || {})[i] || ""}); }
@@ -447,10 +458,11 @@ function studentFile(name){ const th = LANG === "th", days = classDays(), inc = 
   return {n, P, abs, late, inc, good, bad, pts: good - bad, pc: n ? Math.round(100 * P / n) : null}; }
 const sfDate = d => new Date(d + "T12:00:00").toLocaleDateString(LANG === "th" ? "th-TH-u-ca-gregory" : "en-GB", {weekday: "short", day: "numeric", month: "short", year: "numeric"});
 let SF = null;
-function openFile(i){ const name = NAMES[i]; if (!name) return; const th = LANG === "th", f = studentFile(name); SF = {name, f};
+function openFile(i){ openFileName(NAMES[i], i); }
+function openFileName(name, i){ if (!name) return; if (i < 0) i = 0; const th = LANG === "th", f = studentFile(name); SF = {name, f};
   const kl = k => th ? ({"Excellent behaviour":"พฤติกรรมดีเยี่ยม","Helped others":"ช่วยเหลือผู้อื่น","Not listening / noisy":"ไม่ฟัง / ส่งเสียงดัง","Disrupting class":"รบกวนชั้นเรียน","Disrespectful":"ไม่สุภาพ","Fighting / rough play":"ทะเลาะ / เล่นรุนแรง","Unsafe behaviour":"พฤติกรรมไม่ปลอดภัย","Injury / first aid":"บาดเจ็บ / ปฐมพยาบาล","Other":"อื่น ๆ"}[k] || k) : k;
   $("sfAv").textContent = (name.trim()[0] || "?").toUpperCase(); $("sfAv").className = "av av" + (i % 6);
-  $("sfName").textContent = name; $("sfSub").textContent = CLS.name + " · #" + (i + 1);
+  $("sfName").textContent = name; $("sfSub").textContent = CLS.name + (NAMES.indexOf(name) >= 0 ? " · #" + (NAMES.indexOf(name) + 1) : "");
   $("sfT").textContent = th ? "แฟ้มนักเรียน" : "Student file";
   const card = (big, lab, cls) => `<div class="sfc ${cls || ""}"><b>${big}</b><span>${lab}</span></div>`;
   const ptxt = f.pts > 0 ? "+" + f.pts : String(f.pts);
@@ -462,6 +474,12 @@ function openFile(i){ const name = NAMES[i]; if (!name) return; const th = LANG 
   h += `<h3 class="sfh">${th ? "วันที่มาสาย" : "Late"} <small>${f.late.length}</small></h3>` + lst(f.late, "");
   $("sfBody").innerHTML = h; $("sfShare").textContent = th ? "แชร์แฟ้มนี้" : "Share this file";
   $("sf").hidden = false; document.body.style.overflow = "hidden"; $("sfBody").scrollTop = 0; }
+function renderFiles(){ const th = LANG === "th";
+  $("sfsH").textContent = th ? "แฟ้มนักเรียน" : "Student files";
+  $("sfsP").textContent = th ? "คะแนนพฤติกรรม การมาเรียน และบันทึกของนักเรียนแต่ละคน แตะชื่อเพื่อเปิด" : "Behaviour points, attendance and notes for each student. Tap a name to open.";
+  const rows = NAMES.map((n, i) => ({n, i, p: PTS[n] || 0})).sort((a, b) => b.p - a.p || a.i - b.i);
+  $("sfList").innerHTML = rows.length ? rows.map(r => `<button class="sfrow" data-i="${r.i}"><span class="av av${r.i % 6}">${esc((r.n.trim()[0] || "?").toUpperCase())}</span><span class="sfn">${esc(r.n)}<small>#${r.i + 1}</small></span>${ptsChip(r.n) || `<span class="pts zero">0</span>`}<span class="chev" aria-hidden="true">›</span></button>`).join("") : `<div class="empty">${th ? "ยังไม่มีนักเรียน" : "No students yet."}</div>`; }
+$("sfList").addEventListener("click", e => { const b = e.target.closest(".sfrow"); if (b) openFile(+b.dataset.i); });
 function closeFile(){ $("sf").hidden = true; document.body.style.overflow = ""; }
 function fileText(){ if (!SF) return ""; const {name, f} = SF, th = LANG === "th";
   const L = [(th ? "แฟ้มนักเรียน: " : "Student file: ") + name + " (" + CLS.name + ")",
@@ -471,14 +489,12 @@ function fileText(){ if (!SF) return ""; const {name, f} = SF, th = LANG === "th
   if (f.inc.length) { L.push("", th ? "พฤติกรรม:" : "Behaviour:"); f.inc.forEach(x => L.push("• " + sfDate(x.d) + " – " + x.k.l + (x.text ? ": " + x.text : "") + (x.action ? " (" + (th ? "การดำเนินการ" : "action") + ": " + x.action + ")" : ""))); }
   const tn = noT(TEACHER); if (tn) L.push("", (th ? "ครู " : "Teacher ") + tn);
   return L.join("\n"); }
-$("list").addEventListener("click", e => { const a = e.target.closest("[data-file]"); if (a) { e.stopPropagation(); openFile(+a.dataset.file); } });
-$("list").addEventListener("keydown", e => { const a = e.target.closest && e.target.closest("[data-file]"); if (a && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); openFile(+a.dataset.file); } });
 $("sfX").addEventListener("click", closeFile);
 $("sfShare").addEventListener("click", async () => { const t = fileText(); try { if (navigator.share) { await navigator.share({text: t}); return; } } catch(e) { if (e && e.name === "AbortError") return; }
   try { await navigator.clipboard.writeText(t); toast(th_("Copied. Paste it in LINE.", "คัดลอกแล้ว วางใน LINE ได้เลย")); } catch(e) {} });
 document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("sf").hidden) closeFile(); });
 
-function render(){ OPEN.clear(); calcPts(); fillWho(); $("h1").textContent = CLS.name + " Attendance"; document.title = CLS.name + " Attendance"; $("list").innerHTML = NAMES.length ? NAMES.map(cardHtml).join("") : `<div class="empty">No students yet. Tap "Class setup" and add the names.</div>`; $("allBtn").disabled = !NAMES.length; renderCounts(); renderLesson(); renderInc(); renderCounts(); renderLesson(); renderInc(); }
+function render(){ OPEN.clear(); calcPts(); renderFiles(); fillWho(); $("h1").textContent = CLS.name + " Attendance"; document.title = CLS.name + " Attendance"; $("list").innerHTML = NAMES.length ? NAMES.map(cardHtml).join("") : `<div class="empty">No students yet. Tap "Class setup" and add the names.</div>`; $("allBtn").disabled = !NAMES.length; renderCounts(); renderLesson(); renderInc(); renderCounts(); renderLesson(); renderInc(); }
 const KINDS = [["good","Excellent behaviour",1],["help","Helped others",1],["noisy","Not listening / noisy",-1],["disrupt","Disrupting class",-1],["rude","Disrespectful",-1],["fight","Fighting / rough play",-1],["unsafe","Unsafe behaviour",-1],["injury","Injury / first aid",-1],["other","Other",0]];
 const KIND = Object.fromEntries(KINDS.map(([k,l,v]) => [k, {l, v}]));
 const fillWho = () => { $("iWho").innerHTML = `<option value="-1">Whole class</option>` + NAMES.map((n,i) => `<option value="${i}">${i+1}. ${esc(n)}</option>`).join(""); };
@@ -546,7 +562,7 @@ $("list").addEventListener("input", e => {
   if (el.value.trim()) box[i] = el.value; else delete box[i]; const sb = el.closest(".st").querySelector(".nm .n"); if (sb) sb.textContent = subLine(i);
   save();
 });
-$("list").addEventListener("click", e => { if (VIEW !== "cmp") return; const h = e.target.closest(".nm,.more"); if (!h) return; const cd = h.closest(".st"), i = +cd.dataset.i;
+$("list").addEventListener("click", e => { if (VIEW !== "cmp") return; const h = e.target.closest(".av,.nm,.more"); if (!h) return; const cd = h.closest(".st"), i = +cd.dataset.i;
   if (OPEN.has(i)) OPEN.delete(i); else OPEN.add(i); cd.classList.toggle("open", OPEN.has(i)); });
 function applyView(){ $("list").classList.toggle("cmp", VIEW === "cmp"); $("viewBtn").setAttribute("aria-label", VIEW === "cmp" ? "Card view" : "Compact view"); $("viewBtn").setAttribute("aria-pressed", VIEW === "cmp"); $("viewBtn").innerHTML = VIEW === "cmp" ? VIEW_IC.cards : VIEW_IC.list; }
 $("allBtn").addEventListener("click", () => { const ps = rec.s, pt = rec.t; if (!Object.keys(ps).length) { toast(th_("Everyone is already here", "ทุกคนมาแล้ว")); return; } rec.s = {}; rec.t = {}; render(); save(); buzz(); toast(th_("Everyone marked here", "ทุกคนมา"), () => { rec.s = ps; rec.t = pt; render(); save(); }); });
@@ -601,12 +617,12 @@ function renderHist(){
   const W = th ? {A:"ขาด",L:"สาย"} : {A:"Absent",L:"Late"};
   const desc = t => [t.A ? (th ? "ขาด " + t.A : t.A + " absent") : "", t.L ? (th ? "สาย " + t.L : t.L + " late") : ""].filter(Boolean).join(" · ") || (th ? "มาครบทุกวัน" : "No absences");
   $("histBody").innerHTML = `<div class="hsum"><div><b>${avg}%</b><span>${th ? "อัตราการมาเรียนเฉลี่ย" : "Average attendance"}</span></div><div><b>${rows.length}</b><span>${th ? "วันที่บันทึก" : "Days recorded"}</span></div></div>` +
-    `<h3 class="rh">${th ? "รายบุคคล" : "By student"}</h3>` + list.map(x => `<div class="hrow"><span class="hn">${esc(x.n)}</span><span class="hp">${x.pc === null ? "–" : x.pc + "%"}</span><div class="hbar"><i class="${x.pc === null || x.pc >= 90 ? "g" : x.pc >= 80 ? "y" : "r"}" style="width:${x.pc ?? 100}%"></i></div><div class="hd">${desc(x.t)}</div>${(x.t.abs || []).map(a => `<div class="hd">• ${dn(a.d)}${a.t ? " · " + esc(a.t) : ""} — ${a.r ? esc(a.r) : (th ? "ไม่ได้ระบุสาเหตุ" : "no reason noted")}</div>`).join("")}</div>`).join("") +
+    `<h3 class="rh">${th ? "รายบุคคล" : "By student"}</h3>` + list.map(x => `<div class="hrow" role="button" tabindex="0" data-name="${esc(x.n)}"><span class="hn">${esc(x.n)} <span class="chev" aria-hidden="true">›</span></span><span class="hp">${x.pc === null ? "–" : x.pc + "%"}</span><div class="hbar"><i class="${x.pc === null || x.pc >= 90 ? "g" : x.pc >= 80 ? "y" : "r"}" style="width:${x.pc ?? 100}%"></i></div><div class="hd">${desc(x.t)}</div>${(x.t.abs || []).map(a => `<div class="hd">• ${dn(a.d)}${a.t ? " · " + esc(a.t) : ""} — ${a.r ? esc(a.r) : (th ? "ไม่ได้ระบุสาเหตุ" : "no reason noted")}</div>`).join("")}</div>`).join("") +
     `<p class="note">${th ? "% = วันที่มาหรือมาสาย ÷ วันที่บันทึก" : "% = days present or late ÷ days recorded."}</p>` +
     `<h3 class="rh">${th ? "รายวัน" : "By day"}</h3><p class="empty">${th ? "แตะวันที่เพื่อเปิดดู/แก้ไข" : "Tap a day to open it."}</p>` + rows.map(r => `<div class="hday" data-d="${r.d}"><h4>${dn(r.d)}</h4>${r.any ? line("A",W.A,r.A) + line("L",W.L,r.L) : (th ? "มาครบทุกคน" : "Everyone here")}</div>`).join("");
   $("histTitle").textContent = th ? "30 วันที่ผ่านมา" : "Last 30 days";
 }
-$("histBody").addEventListener("click", e => { const h = e.target.closest(".hday"); if (!h) return; date = h.dataset.d; $("date").value = date; load(); document.querySelector('.tabs button[data-tab="pAtt"]').click(); });
+$("histBody").addEventListener("click", e => { const r = e.target.closest(".hrow[data-name]"); if (r) { openFileName(r.dataset.name, NAMES.indexOf(r.dataset.name)); return; } const h = e.target.closest(".hday"); if (!h) return; date = h.dataset.d; $("date").value = date; load(); document.querySelector('.tabs button[data-tab="pAtt"]').click(); });
 
 
 
@@ -728,8 +744,8 @@ $("wkImg").addEventListener("click", async () => { const th = LANG === "th";
 const GD = [
  {k:"students", en:{t:"Add students", h:"Add your students", sub:"Do this once for your class.", img:["1-setup"], steps:["Open Settings ⚙️ and tap <b>Class setup</b>.","Type the <span class=n>1</span> class name and <span class=n>2</span> your name (it goes at the end of every report).","Type the <span class=n>3</span> students, one name per line.","Tap <span class=n>4</span> <b>Save</b>."], tip:"New student later? Type the name in the box at the bottom of the list and tap <b>Add student</b>."},
   th:{t:"เพิ่มนักเรียน", h:"เพิ่มนักเรียนในห้อง", sub:"ทำเพียงครั้งเดียวสำหรับห้องของคุณ", img:["1-setup"], steps:["เปิดการตั้งค่า ⚙️ แล้วกด <b>ตั้งค่าห้องเรียน</b>","พิมพ์ <span class=n>1</span> ชื่อห้อง และ <span class=n>2</span> ชื่อของคุณ (จะแสดงท้ายรายงานทุกฉบับ)","พิมพ์ <span class=n>3</span> รายชื่อนักเรียน บรรทัดละหนึ่งชื่อ","กด <span class=n>4</span> <b>บันทึก</b>"], tip:"มีนักเรียนใหม่? พิมพ์ชื่อในช่องด้านล่างของรายชื่อ แล้วกด <b>เพิ่มนักเรียน</b>"}},
- {k:"attend", en:{t:"Attendance", h:"Take attendance", sub:"Every day, at the start of class.", img:["2-attend"], steps:["Everyone starts as <span class=n>1</span> <b>Here</b> ✓.","Student absent? Tap <span class=n>2</span> ✗, then type the <span class=n>3</span> reason (for example: sick).","Student late? Tap <span class=n>4</span> 🕒.","Everything saves by itself. No save button."], tip:"Tapped the wrong one? Tap <b>Undo</b> at the bottom, or just tap the right button.<br><br>📁 Tap a student's coloured letter to open their <b>student file</b>: behaviour points (★ good, ▼ needs work), attendance, absences and incidents."},
-  th:{t:"เช็คชื่อ", h:"เช็คชื่อนักเรียน", sub:"ทุกวัน เมื่อเริ่มคาบเรียน", img:["2-attend"], steps:["นักเรียนทุกคนเริ่มต้นเป็น <span class=n>1</span> <b>มาเรียน</b> ✓","นักเรียนขาด? กด <span class=n>2</span> ✗ แล้วพิมพ์ <span class=n>3</span> สาเหตุ (เช่น ไม่สบาย)","นักเรียนมาสาย? กด <span class=n>4</span> 🕒","ระบบบันทึกให้อัตโนมัติ ไม่ต้องกดบันทึก"], tip:"กดผิด? กด <b>เลิกทำ</b> ด้านล่าง หรือกดปุ่มที่ถูกต้องใหม่<br><br>📁 แตะตัวอักษรสีของนักเรียนเพื่อเปิด <b>แฟ้มนักเรียน</b>: คะแนนพฤติกรรม (★ ดี, ▼ ต้องปรับปรุง) การมาเรียน วันที่ขาด และเหตุการณ์"}},
+ {k:"attend", en:{t:"Attendance", h:"Take attendance", sub:"Every day, at the start of class.", img:["2-attend"], steps:["Everyone starts as <span class=n>1</span> <b>Here</b> ✓.","Student absent? Tap <span class=n>2</span> ✗, then type the <span class=n>3</span> reason (for example: sick).","Student late? Tap <span class=n>4</span> 🕒.","Everything saves by itself. No save button."], tip:"Tapped the wrong one? Tap <b>Undo</b> at the bottom, or just tap the right button.<br><br>📁 Each student has a <b>student file</b> (behaviour points ★ / ▼, attendance, absences and incidents). Open it from the <b>Incidents</b> tab → <b>Student files</b>, or from <b>History</b>."},
+  th:{t:"เช็คชื่อ", h:"เช็คชื่อนักเรียน", sub:"ทุกวัน เมื่อเริ่มคาบเรียน", img:["2-attend"], steps:["นักเรียนทุกคนเริ่มต้นเป็น <span class=n>1</span> <b>มาเรียน</b> ✓","นักเรียนขาด? กด <span class=n>2</span> ✗ แล้วพิมพ์ <span class=n>3</span> สาเหตุ (เช่น ไม่สบาย)","นักเรียนมาสาย? กด <span class=n>4</span> 🕒","ระบบบันทึกให้อัตโนมัติ ไม่ต้องกดบันทึก"], tip:"กดผิด? กด <b>เลิกทำ</b> ด้านล่าง หรือกดปุ่มที่ถูกต้องใหม่<br><br>📁 นักเรียนแต่ละคนมี <b>แฟ้มนักเรียน</b> (คะแนนพฤติกรรม ★ / ▼ การมาเรียน วันที่ขาด และเหตุการณ์) เปิดได้ที่แท็บ <b>เหตุการณ์</b> → <b>แฟ้มนักเรียน</b> หรือที่ <b>ประวัติ</b>"}},
  {k:"daily", sp:2, en:{t:"Daily report", h:"Daily report", sub:"Send today's attendance in a few taps.", img:["3-reportbtn","4-report"], steps:["Tap <span class=n>1</span> <b>Report</b> to see today's full report.","Or tap the <span class=n>2</span> green LINE button for a short message ready to send.","In the report, tap <span class=n>1</span> <b>Share</b> to save a PDF or picture, or send it to LINE."], tip:"Absent students and their reasons are shown at the top of the report."},
   th:{t:"รายงานประจำวัน", h:"รายงานประจำวัน", sub:"ส่งการเช็คชื่อของวันนี้ได้ในไม่กี่ขั้นตอน", img:["3-reportbtn","4-report"], steps:["กด <span class=n>1</span> <b>รายงาน</b> เพื่อดูรายงานฉบับเต็มของวันนี้","หรือกดปุ่ม LINE สีเขียว <span class=n>2</span> เพื่อรับข้อความสั้นพร้อมส่ง","ในหน้ารายงาน กด <span class=n>1</span> <b>แชร์</b> เพื่อบันทึกเป็น PDF หรือรูปภาพ หรือส่งไปที่ LINE"], tip:"นักเรียนที่ขาดและสาเหตุจะแสดงอยู่ด้านบนของรายงาน"}},
  {k:"weekly", sp:1, en:{t:"Weekly report", h:"Weekly report (school form)", sub:"Every Friday.", img:["5-weeklyicon","6-weekly"], steps:["Tap the <span class=n>1</span> 📄 icon at the top. (The <span class=n>2</span> 🕒 icon opens your timetable.)","Pick the week, then fill in <span class=n>1</span> your name and <span class=n>2</span> what you taught each day.","Tap <span class=n>3</span> <b>Preview</b> to check the pages.","Tap <span class=n>4</span> <b>PDF</b> to download, or <span class=n>5</span> <b>LINE / Drive</b> to send."], tip:"If you saved lessons in <b>Lessons</b>, tap <b>Fill from my timetable and lessons</b> and the form fills itself."},
