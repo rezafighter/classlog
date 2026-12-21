@@ -65,6 +65,9 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--or);outline-off
 #gd .gdnav button.pri{background:linear-gradient(160deg,#ec4fb0,#b4207f);border:0;color:#fff}
 #gd .gdnav button:disabled{opacity:.35}
 #gd #gdPos{font-size:13px;color:#8a7a9a}
+/* profile photo same visual size as the school logo (logo has a 3px outer ring) */
+@media (max-width:759px){.top .pavbtn,.top .pav{width:57px!important;height:57px!important}.top .pav{border-width:2px!important}.top .pavbtn{margin:-1.5px 0 -1.5px auto}}
+@media (min-width:760px){.top .pavbtn,.top .pav{width:104px;height:104px}.top .pav{border-width:2px}}
 </style>
 <style>
 .hs{display:grid;grid-template-columns:1fr auto;gap:4px 10px;font-size:14px;margin:6px 0 14px}
