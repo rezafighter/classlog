@@ -1063,6 +1063,7 @@ $("lsCopy").addEventListener("click", async () => { const t = $("lsText").value;
 $("lsSend").addEventListener("click", () => { const t = $("lsText").value.trim(); if (!t) { $("lsMsg").textContent = th_("The message is empty.", "ข้อความว่าง"); return; } buzz(); const cp = async () => { try { await navigator.clipboard.writeText(t); } catch(e) { $("lsText").select(); try { document.execCommand("copy"); } catch(_) {} } toast(th_("Copied.", "คัดลอกแล้ว")); }; if (navigator.share) { navigator.share({text: t}).catch(e => { if (!e || e.name !== "AbortError") cp(); }); return; } cp(); });
 /* BACKUP */
 const BK_KEYS = k => k === "cfg" || k === "prof" || k === "tt" || k === "wkName" || k === "wkCls" || k === "lsLang" || k === "view" || k.startsWith("wk-") || k === "lastCls" || k === "lang" || k.startsWith("c-") || k.startsWith("p61-");
+window.BK_KEYS = BK_KEYS;
 function bkData(){ const data = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (BK_KEYS(k)) data[k] = localStorage.getItem(k); } return {app: "classlog", v: 1, made: new Date().toISOString(), data}; }
 const bkDays = () => Object.keys(bkData().data).filter(k => k.startsWith("c-") || k.startsWith("p61-")).length;
 const th_ = (e, t) => LANG === "th" ? t : e;
@@ -1825,6 +1826,16 @@ body.gate-on{overflow:hidden}
 #agForgot[hidden]{display:inline-block!important;visibility:hidden}
 .ag .agtabs button{transition:background .25s ease,color .25s ease}
 .ag .ft a{color:inherit;text-decoration:none;padding:4px 6px;border-radius:6px}.ag .ft a:hover,.ag .ft a:focus-visible{color:#fff;text-decoration:underline}
+.ag .agtwo{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#agPw2W{display:grid!important;grid-template-rows:1fr;opacity:1;transition:grid-template-rows .3s ease,opacity .25s ease}
+#agPw2W[hidden]{grid-template-rows:0fr;opacity:0;pointer-events:none}
+#agPw2W>.agin{overflow:hidden;min-height:0}
+#agVer{text-align:center}#agVer[hidden]{display:none}
+#agVer .vic{font-size:44px;margin:4px 0 6px}
+#agVer h2{margin:0 0 8px;font-size:21px}
+#agVer p{margin:0 0 6px;color:rgba(255,255,255,.85);font-size:14.5px;line-height:1.5}
+#agVer .vsec{width:100%;margin-top:10px;border:1.5px solid rgba(255,255,255,.35);background:rgba(255,255,255,.08);color:#fff;border-radius:14px;padding:12px;font:inherit;font-weight:700;font-size:15px;cursor:pointer}
+#agVer .lnk{margin-top:6px}
 .ag .ft{margin-top:14px;text-align:center;font-size:11px;color:rgba(255,255,255,.5)}
 </style>
 <div id="authGate" role="dialog" aria-modal="true" aria-label="Sign in"><div class="ag">
@@ -1835,14 +1846,16 @@ body.gate-on{overflow:hidden}
     <button class="gbtn" id="agG"><svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg><span id="agGTxt">Continue with Google</span></button>
     <div class="or" id="agOr">or</div>
     <form id="agEm" novalidate>
-      <div id="agNameW" hidden><div class="agin"><label for="agName" id="agNameL">Your name</label><input id="agName" autocomplete="name"></div></div>
+      <div id="agNameW" hidden><div class="agin"><div class="agtwo"><div><label for="agName" id="agNameL">First name</label><input id="agName" autocomplete="given-name"></div><div><label for="agLast" id="agLastL">Last name</label><input id="agLast" autocomplete="family-name"></div></div></div></div>
       <label for="agMail" id="agMailL">Email</label><input id="agMail" type="email" autocomplete="email" inputmode="email">
       <label for="agPw" id="agPwL">Password</label><input id="agPw" type="password" autocomplete="current-password">
+      <div id="agPw2W" hidden><div class="agin"><label for="agPw2" id="agPw2L">Confirm password</label><input id="agPw2" type="password" autocomplete="new-password"></div></div>
       <button class="go" id="agGo" type="submit">Sign in</button>
     </form>
     <button class="lnk" id="agForgot">Forgot password?</button>
     <p class="msg" id="agMsg" aria-live="polite"></p>
   </div>
+  <div id="agVer" hidden><div class="vic" aria-hidden="true">✉️</div><h2 id="agVT">Check your email</h2><p id="agVP"></p><button class="go" id="agVDone">I have verified my email</button><button class="vsec" id="agVRe">Send the email again</button><button class="lnk" id="agVOut">Use another account</button><p class="msg" id="agVMsg" aria-live="polite"></p></div>
   <div class="lang"><button id="agLang" class="aglang" type="button" aria-label="Language: tap to switch English / ไทย"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19"/><path d="M12 2.5c2.6 2.6 4 6 4 9.5s-1.4 6.9-4 9.5c-2.6-2.6-4-6-4-9.5s1.4-6.9 4-9.5z"/></svg><span class="seg"><span data-v="en">EN</span><span data-v="th">ไทย</span></span></button></div>
   <div class="ft"><a href="https://www.instagram.com/rezafighter/" target="_blank" rel="noopener" aria-label="Reza Razavi on Instagram">© Reza Razavi</a></div>
 </div></div>
@@ -1866,7 +1879,7 @@ body.gate-on{overflow:hidden}
   const $c = id => document.getElementById(id);
   const tt = (e, t) => (typeof LANG !== "undefined" && LANG === "th") ? t : e;
   const SYNC = k => typeof BK_KEYS === "function" && BK_KEYS(k);
-  const DIRTY = "cl-dirty", OWNER = "cl-uid", ls = window.localStorage;
+  const DIRTY = "cl-dirty", OWNER = "cl-uid", SYNCED = "cl-synced", KEEP = "cl-keep-", ls = window.localStorage;
   const rawSet = Storage.prototype.setItem, rawRemove = Storage.prototype.removeItem;
   const gate = $c("authGate");
   function gateOn(on){ gate.hidden = !on; document.body.classList.toggle("gate-on", on); }
@@ -1910,18 +1923,33 @@ body.gate-on{overflow:hidden}
   }
   async function firstSync(){
     setStatus("Syncing…", "กำลังซิงค์…");
-    const owner = ls.getItem(OWNER);
-    if (owner && owner !== user.uid) clearLocal();          /* another person's records stay theirs */
-    rawSet.call(ls, OWNER, user.uid);
+    const owner = ls.getItem(OWNER), synced = ls.getItem(SYNCED);
+    const localKeys = () => { const a = []; for (let i = 0; i < ls.length; i++) { const k = ls.key(i); if (SYNC(k)) a.push(k); } return a; };
+    const hasRecords = () => localKeys().some(k => k === "cfg" || k.startsWith("c-") || k.startsWith("p61-"));
+    const keep = (name) => { const o = {}; localKeys().forEach(k => o[k] = ls.getItem(k)); try { rawSet.call(ls, name, JSON.stringify(o)); } catch(e) {} };
+    let keptNow = false, cleared = false;
+    if (!synced && hasRecords()) {
+      /* First sync on this phone: ask whose records these are, never guess */
+      const who = user.email || user.displayName || "";
+      if (!confirm(tt("This phone has class records that are not saved in any account yet.\n\nSave them to " + who + "?\n\nOK = yes, they are mine\nCancel = no, keep them aside", "โทรศัพท์นี้มีข้อมูลห้องเรียนที่ยังไม่ได้บันทึกในบัญชีใด\n\nบันทึกไปที่ " + who + " หรือไม่?\n\nตกลง = ใช่ เป็นของฉัน\nยกเลิก = ไม่ เก็บแยกไว้"))) { keep(KEEP + "unassigned"); keptNow = true; clearLocal(); cleared = true; }
+    } else if (synced && synced !== user.uid) {
+      if (Object.keys(getDirty()).length) keep(KEEP + synced);   /* not all in the cloud yet: keep a copy on this phone */
+      clearLocal(); cleared = true;                                /* another person's records stay theirs */
+    }
+    rawSet.call(ls, OWNER, user.uid); rawSet.call(ls, SYNCED, user.uid);   /* records on this phone now belong to this account */
     await push();
     const snap = await col().get(), cloud = {};
     snap.forEach(doc => { cloud[dec(doc.id)] = doc.data().v; });
+    /* records kept aside for this account (or unassigned ones the owner now claims) come back */
+    [KEEP + user.uid, ...(Object.keys(cloud).length || keptNow ? [] : [KEEP + "unassigned"])].forEach(kn => { const raw = ls.getItem(kn); if (!raw) return;
+      if (kn.endsWith("unassigned") && !confirm(tt("Records from this phone were kept aside. Save them to " + (user.email || "") + "?", "มีข้อมูลจากโทรศัพท์นี้ที่เก็บแยกไว้ บันทึกไปที่ " + (user.email || "") + " หรือไม่?"))) return;
+      try { const o = JSON.parse(raw), d0 = getDirty(); Object.entries(o).forEach(([k, v]) => { if (!(k in cloud) && typeof v === "string") { rawSet.call(ls, k, v); d0[k] = 1; cleared = true; } }); setDirty(d0); rawRemove.call(ls, kn); } catch(e) {} });
     const pending = getDirty(); let changed = false;
     Object.entries(cloud).forEach(([k, v]) => { if (SYNC(k) && !(k in pending) && typeof v === "string" && ls.getItem(k) !== v) { rawSet.call(ls, k, v); changed = true; } });
     const d = getDirty();
     for (let i = 0; i < ls.length; i++) { const k = ls.key(i); if (SYNC(k) && !(k in cloud)) d[k] = 1; }
     setDirty(d); await push();
-    if (changed && !sessionStorage.getItem("cl-reloaded")) { sessionStorage.setItem("cl-reloaded", "1"); location.reload(); return; }
+    if ((changed || cleared) && !sessionStorage.getItem("cl-reloaded")) { sessionStorage.setItem("cl-reloaded", "1"); location.reload(); return; }
     sessionStorage.removeItem("cl-reloaded");
     setStatus("All your records are saved in the cloud ✓", "ข้อมูลทั้งหมดบันทึกในคลาวด์แล้ว ✓");
   }
@@ -1932,7 +1960,9 @@ body.gate-on{overflow:hidden}
     $c("agSub").textContent = tt("Your class records, safe in the cloud", "บันทึกชั้นเรียนของคุณ ปลอดภัยในคลาวด์");
     $c("agGTxt").textContent = up ? tt("Sign up with Google", "สมัครด้วย Google") : tt("Sign in with Google", "เข้าสู่ระบบด้วย Google");
     $c("agOr").textContent = tt("or with email", "หรือใช้อีเมล");
-    $c("agNameW").hidden = !up; $c("agNameW").inert = !up; $c("agNameL").textContent = tt("Your name", "ชื่อของคุณ");
+    $c("agNameW").hidden = !up; $c("agNameW").inert = !up; $c("agNameL").textContent = tt("First name", "ชื่อ"); $c("agLastL").textContent = tt("Last name", "นามสกุล");
+    $c("agPw2W").hidden = !up; $c("agPw2W").inert = !up; $c("agPw2L").textContent = tt("Confirm password", "ยืนยันรหัสผ่าน");
+    paintVer();
     $c("agMailL").textContent = tt("Email", "อีเมล"); $c("agPwL").textContent = up ? tt("Password (at least 6 characters)", "รหัสผ่าน (อย่างน้อย 6 ตัว)") : tt("Password", "รหัสผ่าน");
     $c("agPw").autocomplete = up ? "new-password" : "current-password";
     $c("agGo").textContent = up ? tt("Create account", "สร้างบัญชี") : tt("Sign in", "เข้าสู่ระบบ");
@@ -1964,10 +1994,15 @@ body.gate-on{overflow:hidden}
   });
   $c("agEm").addEventListener("submit", async ev => {
     ev.preventDefault(); agMsg();
-    const mail = $c("agMail").value.trim(), pw = $c("agPw").value, nm = $c("agName").value.trim();
+    const mail = $c("agMail").value.trim(), pw = $c("agPw").value, nm = ($c("agName").value.trim() + " " + $c("agLast").value.trim()).trim();
+    if (mode === "up") {
+      if (!$c("agName").value.trim() || !$c("agLast").value.trim()) { agMsg("Please write your first and last name.", "กรุณาใส่ชื่อและนามสกุล"); return; }
+      if (pw.length < 6) { agMsg("Password must be at least 6 characters.", "รหัสผ่านต้องมีอย่างน้อย 6 ตัว"); return; }
+      if (pw !== $c("agPw2").value) { agMsg("The two passwords are not the same.", "รหัสผ่านทั้งสองช่องไม่ตรงกัน"); return; }
+    }
     $c("agGo").disabled = true;
     try {
-      if (mode === "up") { const r = await auth.createUserWithEmailAndPassword(mail, pw); if (nm) await r.user.updateProfile({displayName: nm}); }
+      if (mode === "up") { const r = await auth.createUserWithEmailAndPassword(mail, pw); await r.user.updateProfile({displayName: nm}); try { await r.user.sendEmailVerification(); sentAt = Date.now(); } catch(x) {} paintVer(); gateFor(r.user); }
       else await auth.signInWithEmailAndPassword(mail, pw);
     } catch(e) { $c("agMsg").textContent = errText(e); }
     $c("agGo").disabled = false;
@@ -1986,12 +2021,33 @@ body.gate-on{overflow:hidden}
   $c("clOut") && $c("clOut").addEventListener("click", async () => {
     if (!confirm(tt("Sign out? Your records stay safe in the cloud and come back when you sign in again.", "ออกจากระบบ? ข้อมูลของคุณปลอดภัยในคลาวด์ และจะกลับมาเมื่อเข้าสู่ระบบอีกครั้ง"))) return;
     await push(); if (Object.keys(getDirty()).length) { alert(tt("Some records are not in the cloud yet. Connect to the internet and try again.", "ข้อมูลบางส่วนยังไม่อยู่ในคลาวด์ เชื่อมต่ออินเทอร์เน็ตแล้วลองอีกครั้ง")); return; }
-    clearLocal(); rawRemove.call(ls, OWNER); await auth.signOut(); location.reload();
+    clearLocal(); rawRemove.call(ls, OWNER); rawRemove.call(ls, SYNCED); await auth.signOut(); location.reload();
   });
+  let sentAt = 0;
+  const needsVerify = u => !!u && !u.emailVerified && (u.providerData || []).some(p => p.providerId === "password");
+  function paintVer(){ const u = auth.currentUser;
+    $c("agVT").textContent = tt("Check your email", "ตรวจสอบอีเมลของคุณ");
+    $c("agVP").innerHTML = tt("We sent a verification link to<br><b>", "เราส่งลิงก์ยืนยันไปที่<br><b>") + String(u && u.email || "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])) + "</b><br>" + tt("Open it and tap the link, then come back and tap the button below. Check the Spam folder too.", "เปิดอีเมลแล้วแตะลิงก์ จากนั้นกลับมาแตะปุ่มด้านล่าง ตรวจในโฟลเดอร์สแปมด้วย");
+    $c("agVDone").textContent = tt("I have verified my email", "ฉันยืนยันอีเมลแล้ว");
+    $c("agVRe").textContent = tt("Send the email again", "ส่งอีเมลอีกครั้ง");
+    $c("agVOut").textContent = tt("Use another account", "ใช้บัญชีอื่น"); }
+  function gateFor(u){ const v = needsVerify(u);
+    $c("agVer").hidden = !v; $c("agForm").hidden = v || !!(u && !v); $c("agLoad").hidden = true;
+    if (!u) $c("agForm").hidden = false;
+    gateOn(!u || v); if (v) paintVer(); return !u || v; }
+  $c("agVDone").addEventListener("click", async () => { const u = auth.currentUser; if (!u) return; $c("agVMsg").textContent = "";
+    try { await u.reload(); } catch(e) {}
+    if (auth.currentUser && auth.currentUser.emailVerified) { await auth.currentUser.getIdToken(true).catch(() => {}); user = auth.currentUser; gateFor(user); firstSync().catch(() => {}); }
+    else $c("agVMsg").textContent = tt("Not verified yet. Tap the link in the email first.", "ยังไม่ได้ยืนยัน กรุณาแตะลิงก์ในอีเมลก่อน"); });
+  $c("agVRe").addEventListener("click", async () => { const u = auth.currentUser; if (!u) return;
+    if (Date.now() - sentAt < 60000) { $c("agVMsg").textContent = tt("Please wait a minute before sending again.", "กรุณารอสักครู่ก่อนส่งอีกครั้ง"); return; }
+    try { await u.sendEmailVerification(); sentAt = Date.now(); $c("agVMsg").textContent = tt("Sent. Check your inbox.", "ส่งแล้ว ตรวจสอบกล่องจดหมาย"); }
+    catch(e) { $c("agVMsg").textContent = errText(e); } });
+  $c("agVOut").addEventListener("click", async () => { await auth.signOut(); location.reload(); });
   auth.getRedirectResult().catch(e => { $c("agMsg").textContent = errText(e); });
   auth.onAuthStateChanged(u => {
     user = u; $c("agLoad").hidden = true; $c("agForm").hidden = false; paint();
-    gateOn(!u);
+    if (gateFor(u)) return;
     if (u) firstSync().catch(() => setStatus("Could not reach the cloud. Your records are still on this phone.", "เชื่อมต่อคลาวด์ไม่ได้ ข้อมูลยังอยู่ในโทรศัพท์เครื่องนี้"));
   });
   window.addEventListener("online", () => push());
