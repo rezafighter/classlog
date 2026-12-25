@@ -203,6 +203,13 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--or);outline-off
 .seg .on.L{background:var(--amber);border-color:var(--amber);color:#fff}
 .seg .on.E{background:var(--blue);border-color:var(--blue);color:#fff}
 .ex{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+#attEditor{border:1px solid var(--line);border-radius:20px;background:var(--card);color:var(--ink);width:min(390px,90vw);padding:20px}
+#attEditor::backdrop{background:#130b28a6}
+#attEditor form,#attEditor label{display:grid;gap:10px;min-width:0}
+#attEditor input{width:100%;min-width:0;padding:10px;border:1px solid var(--line);border-radius:12px;font:inherit;color:inherit;background:transparent}
+#attEditor footer{display:flex;gap:10px;margin-top:8px}
+#attEditor button{flex:1;min-height:44px}
+#attEditor [type=button],.ex [data-reset-att],.ex [data-edit-att]{background:var(--card);color:var(--ink);border:1px solid var(--line);padding:8px 16px}
 .ex input{flex:1;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 10px;background:transparent;color:var(--ink);font-size:16px}
 .ex input[type=time]{flex:0 0 130px}
 </style>
@@ -223,7 +230,9 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--or);outline-off
 .empty{color:var(--soft);font-size:14px}
 .sec[hidden],#pAtt[hidden]{display:none}
 </style>
-<section class="sec" id="pLesson" hidden aria-label="Lesson log"><h2>Lessons today</h2>
+<section class="sec" id="pLesson" hidden aria-label="Lesson log"><label><strong id="eventTitle">Celebrations &amp; school activities</strong>
+<textarea id="schoolEvents" rows="3" placeholder="Optional"></textarea></label>
+<h2>Lessons today</h2>
   <div class="empty" id="lEmpty">Tap "Add lesson" for each lesson you teach today.</div>
   <div id="lessonList"></div>
   <button id="lAdd" class="main" style="margin:8px 0 24px">+ Add lesson</button>
@@ -442,10 +451,10 @@ let VIEW = (function(){ try { return localStorage.getItem("view") || "cmp"; } ca
 const subLine = i => "#" + (i+1) + (rec.t[i] ? " · " + rec.t[i] : "") + (rec.note[i] ? " · " + rec.note[i] : "");
 function cardHtml(n,i){
   const s = st(i);
-  return `<div class="st${OPEN.has(i) ? " open" : ""}" data-i="${i}"><div class="h"><span class="av av${i%6}">${esc((n.trim()[0]||"?").toUpperCase())}</span><span class="nm"><span class="nmr">${esc(n)}${ptsChip(n)}</span><small class="n">${subLine(i)}</small></span><button class="rm" aria-label="Remove ${esc(n)}">Remove</button></div>
+  return `<div class="st${OPEN.has(i) ? " open" : ""}" data-i="${i}"><div class="h"><span class="av av${i%6}">${esc((n.trim()[0]||"?").toUpperCase())}</span><span class="nm"><span class="nmr">${esc(n)}${ptsChip(n)}</span><small class="n">${esc(subLine(i))}</small></span></div>
     <div class="seg">${["P","A","L"].map(k => `<button class="${k} ${s===k?"on":""}" data-v="${k}" aria-pressed="${s===k}">${SICON[k]}<span class="w">${WORD[k]}</span></button>`).join("")}</div>
-    <div class="ex">${s==="L" || s==="A" ? `<input type="time" data-act="t" aria-label="${s==="A" ? "Absent at" : "Arrived at"}, ${esc(n)}" value="${esc(rec.t[i]||"")}">` : ""}
-      <input type="text" data-act="note" placeholder="${s==="A" ? th_("Reason for absence","สาเหตุที่ขาด") : th_("Note","หมายเหตุ")}" aria-label="Note, ${esc(n)}" value="${esc(rec.note[i]||"")}"></div></div>`;
+    <div class="ex">${s==="L" || s==="A" ? `<button type="button" data-edit-att>${th_("Edit","แก้ไข")}</button>` :
+      `      <input type="text" data-act="note" placeholder="${s==="A" ? th_("Reason for absence","สาเหตุที่ขาด") : th_("Note","หมายเหตุ")}" aria-label="Note, ${esc(n)}" value="${esc(rec.note[i]||"")}">`}<button type="button" data-reset-att>${th_("Reset attendance","รีเซ็ตการเข้าเรียน")}</button></div></div>`;
 }
 /* STUDENT FILE + BEHAVIOUR POINTS (built from every saved day of this class on this phone) */
 let PTS = {};
@@ -506,7 +515,16 @@ const KIND = Object.fromEntries(KINDS.map(([k,l,v]) => [k, {l, v}]));
 const fillWho = () => { $("iWho").innerHTML = `<option value="-1">Whole class</option>` + NAMES.map((n,i) => `<option value="${i}">${i+1}. ${esc(n)}</option>`).join(""); };
 $("iKind").innerHTML = KINDS.map(([k,l]) => `<option value="${k}">${esc(l)}</option>`).join("");
 const LFIELDS = [["period","Period / time","e.g. Period 1, 08:30-09:20",0],["subject","Subject","e.g. Physical Education",0],["topic","Topic","e.g. Football: passing",0],["act","Activity","e.g. Warm-up, passing drills, small game",1],["resource","Resources","e.g. 10 footballs, cones, bibs",1],["assess","Assessment","e.g. Observation: most passed accurately",1]];
+const eventsOf = data => typeof data?.schoolEvents === "string" ? data.schoolEvents.trim() : "";
+const eventLabel = th => th ? "งานเฉลิมฉลองและกิจกรรมของโรงเรียน" : "Celebrations & school activities";
+$("schoolEvents").addEventListener("input", e => {
+  rec.extra.schoolEvents = e.target.value;
+  save();
+});
 function renderLesson(){
+  $("eventTitle").textContent = eventLabel(LANG === "th");
+  $("schoolEvents").placeholder = th_("Optional · e.g. Christmas concert or Sports Day", "ไม่บังคับ เช่น งานคริสต์มาสหรือวันกีฬา");
+  $("schoolEvents").value = rec.extra.schoolEvents || "";
   $("lEmpty").hidden = rec.lessons.length > 0;
   $("lessonList").innerHTML = rec.lessons.map((x,n) => `<div class="lcard" data-id="${esc(x.id)}" style="border:1px solid var(--line);border-radius:16px;padding:12px;margin:10px 0;background:var(--card)"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b>Lesson ${n+1}</b><button class="rm lrm" aria-label="Remove lesson ${n+1}">Remove</button></div>
     ${LFIELDS.map(([k,l,ph,ta]) => `<label>${l}${ta ? `<textarea data-f="${k}" placeholder="${esc(ph)}">${esc(x[k]||"")}</textarea>` : `<input data-f="${k}" placeholder="${esc(ph)}" value="${esc(x[k]||"")}">`}</label>`).join("")}</div>`).join("");
@@ -539,35 +557,104 @@ $("iAdd").addEventListener("click", () => {
 });
 $("incList").addEventListener("click", e => { const id = e.target.dataset && e.target.dataset.del; if (!id) return; const pi = rec.inc.slice(); rec.inc = rec.inc.filter(x => x.id !== id); renderInc(); save(); refreshPts(); toast(th_("Incident removed", "ลบเหตุการณ์แล้ว"), () => { rec.inc = pi; renderInc(); save(); refreshPts(); }); });
 function refreshCard(i){
-  const card = $("list").querySelector(`.st[data-i="${i}"]`); if (!card) return;
-  const s = st(i);
-  card.querySelectorAll(".seg button").forEach(x => { const on = x.dataset.v === s; x.classList.toggle("on", on); x.setAttribute("aria-pressed", on); });
-  const ex = card.querySelector(".ex"), tIn = ex.querySelector("input[type=time]");
-  if ((s === "L" || s === "A") && !tIn) ex.insertAdjacentHTML("afterbegin", `<input type="time" data-act="t" aria-label="${s === "A" ? "Absent at" : "Arrived at"}, ${esc(NAMES[i])}" value="${esc(rec.t[i]||"")}">`);
-  if (s !== "L" && s !== "A" && tIn) tIn.remove();
-  else if (tIn) { tIn.value = rec.t[i] || ""; tIn.setAttribute("aria-label", (s === "A" ? "Absent at, " : "Arrived at, ") + NAMES[i]); }
-  const nIn = ex.querySelector("input[data-act=note]"); if (nIn) nIn.placeholder = s === "A" ? th_("Reason for absence","สาเหตุที่ขาด") : th_("Note","หมายเหตุ");
+  const card = $("list").querySelector('.st[data-i="' + i + '"]');
+  if (card) card.outerHTML = cardHtml(NAMES[i], i);
   renderCounts();
 }
+function commitAttendance(i, status, time, note) {
+  const record = rec, student = NAMES[i], day = date, classId = CLS.id;
+  const before = [rec.s[i], rec.t[i], rec.note[i]];
+  function apply(values) {
+    [rec.s,rec.t,rec.note].forEach((box,k) => {
+      if (values[k]) box[i] = values[k]; else delete box[i];
+    });
+    refreshCard(i); save();
+  }
+  apply([status === "P" ? "" : status, time, note]);
+  buzz();
+  toast(student + " · " + WORD[status], () => {
+    if (rec === record && date === day && CLS.id === classId && NAMES[i] === student) apply(before);
+  });
+}
+function editAttendance(i, status) {
+  const absent = status === "A", same = st(i) === status;
+  const record = rec, student = NAMES[i], day = date, classId = CLS.id;
+  const dlg = document.createElement("dialog");
+  dlg.id = "attEditor";
+  dlg.setAttribute("aria-labelledby","attTitle");
+  dlg.innerHTML = `<form>
+    <strong id="attTitle">${esc(student)} · ${absent ? th_("Absent","ขาด") : th_("Late","สาย")}</strong>
+    <label>${absent ? th_("Absent at","เวลาที่ขาด") : th_("Arrived at","เวลาที่มาถึง")}
+      <input name="arrival" type="time" ${absent ? "" : "required autofocus"}></label>
+    <label>${absent ? th_("Reason for absence","สาเหตุที่ขาด") : th_("Note","หมายเหตุ")}
+      <input name="reason" type="text" ${absent ? 'required autofocus pattern=".*\\S.*"' : ""}></label>
+    <footer><button type="button">${th_("Cancel","ยกเลิก")}</button>
+    <button class="main" type="submit">${th_("Confirm","ยืนยัน")}</button></footer>
+  </form>`;
+  const form = dlg.querySelector("form"), {arrival,reason} = form.elements;
+  const now = new Date();
+  arrival.value = same ? rec.t[i] || "" : absent && day === isoOf(now) ? now.toTimeString().slice(0,5) : "";
+  reason.value = rec.note[i] || "";
+  form.querySelector("button").onclick = () => dlg.close();
+  dlg.onclose = () => dlg.remove();
+  form.onsubmit = e => {
+    e.preventDefault();
+    dlg.close();
+    if (rec !== record || date !== day || CLS.id !== classId || NAMES[i] !== student) {
+      toast(th_("Record changed. Please try again.","ข้อมูลเปลี่ยนแปลง กรุณาลองอีกครั้ง")); return;
+    }
+    OPEN.add(i);
+    commitAttendance(i,status,arrival.value,reason.value.trim());
+  };
+  document.body.append(dlg);
+  dlg.showModal();
+}
 $("list").addEventListener("click", e => {
-  const btn = e.target.closest(".seg button"); if (!btn) return;
-  const i = +btn.closest(".st").dataset.i, v = btn.dataset.v;
-  const prevS = rec.s[i], prevT = rec.t[i]; if ((prevS || "P") === v) { buzz(); return; }
-  if (v === "P") delete rec.s[i]; else rec.s[i] = v; if (v !== "L") delete rec.t[i];
-  if (v === "A" && date === isoOf(new Date())) { const n0 = new Date(); rec.t[i] = String(n0.getHours()).padStart(2,"0") + ":" + String(n0.getMinutes()).padStart(2,"0"); }
-  refreshCard(i); save(); buzz();
-  { const cd0 = btn.closest(".st"); cd0.classList.remove("fxA","fxL","fxE","fxP"); void cd0.offsetWidth; cd0.classList.add("fx" + v); setTimeout(() => cd0.classList.remove("fx" + v), 700); }
-  toast(NAMES[i] + " · " + th_({P:"Here",A:"Absent",L:"Late"}[v], {P:"มา",A:"ขาด",L:"สาย"}[v]), () => { if (prevS) rec.s[i] = prevS; else delete rec.s[i]; if (prevT) rec.t[i] = prevT; else delete rec.t[i]; refreshCard(i); save(); const sb = document.querySelector('.st[data-i="' + i + '"] .nm .n'); if (sb) sb.textContent = subLine(i); });
-  const cd = btn.closest(".st"); if (v === "L" && VIEW === "cmp") { OPEN.add(i); cd.classList.add("open"); const ti = cd.querySelector("input[type=time]"); if (ti) setTimeout(() => ti.focus(), 50); }
-  if (v === "A" && VIEW === "cmp") { OPEN.add(i); cd.classList.add("open"); const ni = cd.querySelector("input[data-act=note]"); if (ni) setTimeout(() => ni.focus(), 50); }
-  const sb = cd.querySelector(".nm .n"); if (sb) sb.textContent = subLine(i);
+  const btn = e.target.closest(".seg button,[data-edit-att],[data-reset-att]");
+  if (!btn) return;
+  const i = +btn.closest(".st").dataset.i, status = btn.dataset.v || st(i);
+  if (btn.hasAttribute("data-reset-att")) {
+    if (confirm(NAMES[i] + " · " + nice(date) + "\n" + th_("Mark present and clear this day's attendance time and note?", "ทำเครื่องหมายว่ามาเรียนและล้างเวลาและบันทึกของวันนี้หรือไม่"))) commitAttendance(i,"P","","");
+  } else if (status === "A" || status === "L") editAttendance(i,status);
+  else if (st(i) !== "P") commitAttendance(i,"P","",rec.note[i]);
 });
 $("list").addEventListener("input", e => {
-  const el = e.target, act = el.dataset.act; if (act !== "t" && act !== "note") return;
-  const i = +el.closest(".st").dataset.i, box = act === "t" ? rec.t : rec.note;
-  if (el.value.trim()) box[i] = el.value; else delete box[i]; const sb = el.closest(".st").querySelector(".nm .n"); if (sb) sb.textContent = subLine(i);
+  if (e.target.dataset.act !== "note") return;
+  const card = e.target.closest(".st"), i = +card.dataset.i;
+  if (st(i) !== "P") return;
+  if (e.target.value.trim()) rec.note[i] = e.target.value; else delete rec.note[i];
+  card.querySelector(".nm .n").textContent = subLine(i);
   save();
 });
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 $("list").addEventListener("click", e => { if (VIEW !== "cmp") return; const h = e.target.closest(".av,.nm,.more"); if (!h) return; const cd = h.closest(".st"), i = +cd.dataset.i;
   if (OPEN.has(i)) OPEN.delete(i); else OPEN.add(i); cd.classList.toggle("open", OPEN.has(i)); });
 function applyView(){ $("list").classList.toggle("cmp", VIEW === "cmp"); $("viewBtn").setAttribute("aria-label", VIEW === "cmp" ? "Card view" : "Compact view"); $("viewBtn").setAttribute("aria-pressed", VIEW === "cmp"); $("viewBtn").innerHTML = VIEW === "cmp" ? VIEW_IC.cards : VIEW_IC.list; }
@@ -1026,6 +1113,7 @@ function wkAutoRows(){ const rows = []; const DN = ["","Monday","Tuesday","Wedne
     ttDayItems(d).filter(x => x.t === "teach" || x.t === "asst").forEach(x => lines.push(ttFmt(x.s).replace(/ (am|pm|น\.)$/,"") + "–" + ttFmt(x.e).replace(/ (am|pm)$/,"") + "  " + ttLabel(x) + (x.t === "asst" ? " (Assistant)" : "")));
     const r = lsGet(lk(iso)), lessons = r && Array.isArray(r.lessons) ? r.lessons : [];
     lessons.forEach(l => { const t = [l.subject, l.topic].filter(Boolean).join(": "); const extra = [l.act].filter(Boolean).join(""); if (t || extra) lines.push("• " + (t || "") + (extra ? (t ? " — " : "") + extra : "")); });
+    if (eventsOf(r)) lines.push("• " + eventLabel(LANG === "th") + ": " + eventsOf(r));
     let rem = ""; if (r && r.s) { const nm = r.names || NAMES, A = [], L = []; Object.entries(r.s).forEach(([i, v]) => { const n = nm[+i]; if (!n) return; if (nv(v) === "A") A.push(n + (r.note && r.note[i] ? " (" + r.note[i] + ")" : "")); else if (v === "L") L.push(n); });
       rem = [A.length ? "Absent: " + A.join(", ") : "", L.length ? "Late: " + L.join(", ") : "" ].filter(Boolean).join("\n"); }
     if (lines.length || rem) rows.push({day: DN[d] + "\n" + dmy(iso).slice(0,5), desc: lines.join("\n"), rem}); }
@@ -1050,6 +1138,7 @@ function lsBuild(L){ const th = L === "th", c = counts(), rs = rows(), n = NAMES
   const T = th ? {here:"มาเรียน",ab:"ขาด",late:"สาย",les:"บทเรียน",note:"บันทึก",t:"ครู",cls:"ชั้น"} : {here:"Present",ab:"Absent",late:"Late",les:"Lesson",note:"Notes",t:"Teacher",cls:"Class"};
   const out = [`📋 ${T.cls} ${CLS.name} · ${ds}`, `✅ ${T.here} ${pres}/${n} (${pct}%)`, `❌ ${T.ab}: ${nm("A")}`, `⏰ ${T.late}: ${nm("L")}`];
   rec.lessons.forEach(l => { const t = [l.subject, l.topic].filter(Boolean).join(" — "); if (t) out.push(`📚 ${T.les}: ${t}`); });
+  if (eventsOf(rec.extra)) out.push("🎉 " + eventLabel(th) + ": " + eventsOf(rec.extra));
   rec.inc.forEach(x => { const k = th ? (KIND_TH[x.kind] || KIND_TH.other) : (KIND[x.kind] || KIND.other).l; const who = +x.who < 0 ? (th ? "ทั้งห้อง" : "Whole class") : whoName(x.who); out.push(`📝 ${who}: ${k}${x.text ? " — " + x.text : ""}`); });
   const pn = (typeof profName === "function" && profName()) || ""; if (pn) out.push("", `— ${T.t} ${pn}`);
   return out.join("\n"); }
@@ -1124,7 +1213,7 @@ function renderReport(){
     <table><thead><tr><th>No.</th><th>Name</th><th>Status</th><th>Arrived</th><th>Note</th></tr></thead><tbody>
     ${rows().map(r => `<tr><td class="c">${r.no}</td><td>${esc(r.name)}</td><td><span class="pill p${r.s}">${WORD[r.s]}</span></td><td class="c">${esc(r.t)}</td><td>${esc(r.note)}</td></tr>`).join("")}
     </tbody></table>
-    ${lessonHtml()}${incHtml()}
+    ${lessonHtml()}${eventsOf(rec.extra) ? `<h3 class="rh">${esc(eventLabel(LANG === "th"))}</h3><div class="lbox" style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(eventsOf(rec.extra))}</div>` : ""}${incHtml()}
     <div class="chk">${FOOT}</div><div class="sig">Signature: ______________________</div><div class="madeby">${MADE}</div>`;
 }
 $("repBtn").addEventListener("click", () => { renderReport(); $("msg").textContent = ""; $("rep").classList.add("open"); $("rep").scrollTop = 0; });
@@ -1170,6 +1259,32 @@ function makePdf(){
   const need = h => { if (y + h > 280) { doc.addPage(); y = 18; } };
   const head = t => { need(14); y += 9; doc.setFont("helvetica","bold"); doc.setFontSize(12.5); doc.setTextColor(...ink); doc.text(t, 18, y); y += 3; };
   if (rec.lessons.length) { head("Lessons"); rec.lessons.forEach((x,n) => { const lines = [lessonHead(x,n+1)].concat(LESSON_LABELS.filter(([k]) => k !== "subject" && k !== "topic" && x[k]).map(([k,l]) => l + ": " + x[k])); lines.forEach((ln,q) => { doc.setFontSize(10.5); const ls = doc.splitTextToSize(pdfSafe(ln), 170); need(ls.length * 5 + 2); doc.setFont("helvetica", q ? "normal" : "bold"); doc.setTextColor(...ink); doc.text(ls, 18, y + 5); y += ls.length * 5 + 1.5; }); y += 2; }); }
+  if (eventsOf(rec.extra)) {
+    head(eventLabel(false));
+    // Draw Unicode text with system fonts since Helvetica lacks Thai glyphs.
+    const canvas = document.createElement("canvas");
+    canvas.width = 1700; canvas.height = 64;
+    const ctx = canvas.getContext("2d");
+    ctx.font = "37px sans-serif";
+    function printEventLine(line) {
+      need(6.4);
+      ctx.fillStyle = "#fff"; ctx.fillRect(0,0,1700,64);
+      ctx.fillStyle = "#202030"; ctx.fillText(line, 2, 44);
+      doc.addImage(canvas, "PNG", 18, y, 170, 6.4);
+      y += 6.4;
+    }
+    for (const paragraph of eventsOf(rec.extra).split("\n")) {
+      let line = "";
+      for (const word of paragraph.split(/(\s+)/)) {
+        if (line && ctx.measureText(line + word).width > 1690) { printEventLine(line); line = ""; }
+        for (const ch of word) {
+          if (ctx.measureText(line + ch).width > 1690) { printEventLine(line); line = ""; }
+          line += ch;
+        }
+      }
+      printEventLine(line);
+    }
+  }
   head("Incidents");
   if (!rec.inc.length) { doc.setFont("helvetica","normal"); doc.setFontSize(10.5); doc.text("No incidents today.", 18, y + 5); y += 7; }
   rec.inc.forEach(x => { const k = KIND[x.kind] || KIND.other, line1 = whoName(x.who) + (x.time ? " (" + x.time + ")" : "") + " - " + k.l, line2 = [x.text, x.action ? "Action: " + x.action : ""].filter(Boolean).join("  |  ");
@@ -1238,7 +1353,7 @@ async function saveFile(make, filename, done){
 $("pdfBtn").addEventListener("click", () => saveFile(makePdf, fileBase() + " " + date + ".pdf", "PDF saved."));
 function lineText(){
   const c = counts(), rs = rows(), pick = k => rs.filter(r => r.s === k).map(r => "- " + r.name + (r.t ? " (" + r.t + ")" : "") + (r.note ? " – " + r.note : "")).join("\n") || "- none";
-  return `${CLS.name} Attendance\n${nice(date)}\n\nHere: ${c.P} / ${NAMES.length}\n\nAbsent (${c.A}):\n${pick("A")}\n\nLate (${c.L}):\n${pick("L")}${rec.lessons.length ? "\n\nLessons:\n" + rec.lessons.map((x,n) => lessonHead(x,n+1)).join("\n") : ""}${rec.inc.length ? "\n\nIncidents:\n" + rec.inc.map(x => "- " + whoName(x.who) + ": " + (KIND[x.kind] || KIND.other).l + (x.text ? " - " + x.text : "")).join("\n") : ""}\n\n${FOOT}\n\n— ${MADE}`;
+  return `${CLS.name} Attendance\n${nice(date)}\n\nHere: ${c.P} / ${NAMES.length}\n\nAbsent (${c.A}):\n${pick("A")}\n\nLate (${c.L}):\n${pick("L")}${rec.lessons.length ? "\n\nLessons:\n" + rec.lessons.map((x,n) => lessonHead(x,n+1)).join("\n") : ""}${eventsOf(rec.extra) ? "\n\n" + eventLabel(false) + ":\n" + eventsOf(rec.extra) : ""}${rec.inc.length ? "\n\nIncidents:\n" + rec.inc.map(x => "- " + whoName(x.who) + ": " + (KIND[x.kind] || KIND.other).l + (x.text ? " - " + x.text : "")).join("\n") : ""}\n\n${FOOT}\n\n— ${MADE}`;
 }
 /* A picture of the report exactly as it shows on screen; the drawn picture is the fallback. */
 async function shot(){
@@ -1279,14 +1394,14 @@ function applyNames(newNames, newName){
 }
 $("addBtn").addEventListener("click", () => { const v = $("addIn").value.trim(); if (!v) return; $("addIn").value = ""; applyNames(NAMES.concat(v)); });
 $("addIn").addEventListener("keydown", e => { if (e.key === "Enter") $("addBtn").click(); });
-$("list").addEventListener("click", e => {
-  const b = e.target.closest(".rm"); if (!b) return;
-  if (b.dataset.arm) { const i = +b.closest(".st").dataset.i, who = NAMES[i], pn = NAMES.slice(), pr = {s:{...rec.s}, t:{...rec.t}, note:{...rec.note}, inc:rec.inc.map(x => ({...x}))};
-    applyNames(NAMES.filter((_,k) => k !== i)); buzz();
-    toast(th_(who + " removed", "ลบ " + who + " แล้ว"), () => { applyNames(pn); rec.s = pr.s; rec.t = pr.t; rec.note = pr.note; rec.inc = pr.inc; render(); save(); }); return; }
-  b.dataset.arm = "1"; b.textContent = "Tap again to remove"; b.classList.add("arm");
-  setTimeout(() => { if (b.isConnected) { delete b.dataset.arm; b.textContent = "Remove"; b.classList.remove("arm"); } }, 3500);
-});
+
+
+
+
+
+
+
+
 $("sumBtn").addEventListener("click", async () => {
   $("sumT").textContent = "All classes · " + nice(date); $("sumBody").innerHTML = "Loading…"; $("sum").style.display = "block";
   const out = [];
@@ -1824,6 +1939,8 @@ body.gate-on{overflow:hidden}
 #agNameW[hidden]{grid-template-rows:0fr;opacity:0;pointer-events:none}
 #agNameW>.agin{overflow:hidden;min-height:0}
 #agForgot[hidden]{display:inline-block!important;visibility:hidden}
+.ag #agForgot{font-size:15px;font-weight:600;min-height:44px}
+.ag #agReset[hidden],.ag #agEm[hidden]{display:none!important}
 .ag .agtabs button{transition:background .25s ease,color .25s ease}
 .ag .ft a{color:inherit;text-decoration:none;padding:4px 6px;border-radius:6px}.ag .ft a:hover,.ag .ft a:focus-visible{color:#fff;text-decoration:underline}
 .ag .agtwo{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -1853,6 +1970,12 @@ body.gate-on{overflow:hidden}
       <button class="go" id="agGo" type="submit">Sign in</button>
     </form>
     <button class="lnk" id="agForgot">Forgot password?</button>
+    <form id="agReset" hidden>
+      <label id="resetLabel" for="resetMail"></label>
+      <input type="email" id="resetMail" autocomplete="email" required>
+      <button class="go" type="submit" id="resetSend"></button>
+      <button class="lnk" type="button" id="resetBack"></button>
+    </form>
     <p class="msg" id="agMsg" aria-live="polite"></p>
   </div>
   <div id="agVer" hidden><div class="vic" aria-hidden="true">✉️</div><h2 id="agVT">Check your email</h2><p id="agVP"></p><button class="go" id="agVDone">I have verified my email</button><button class="vsec" id="agVRe">Send the email again</button><button class="lnk" id="agVOut">Use another account</button><p class="msg" id="agVMsg" aria-live="polite"></p></div>
@@ -1967,6 +2090,11 @@ body.gate-on{overflow:hidden}
     $c("agPw").autocomplete = up ? "new-password" : "current-password";
     $c("agGo").textContent = up ? tt("Create account", "สร้างบัญชี") : tt("Sign in", "เข้าสู่ระบบ");
     $c("agForgot").hidden = up; $c("agForgot").textContent = tt("Forgot password?", "ลืมรหัสผ่าน?");
+    if (up) { $c("agReset").hidden = true; $c("agEm").hidden = false; }
+    if (!$c("agReset").hidden) $c("agForgot").hidden = true;
+    $c("resetLabel").textContent = tt("Enter your account email", "กรอกอีเมลของบัญชี");
+    $c("resetSend").textContent = tt("Send reset link", "ส่งลิงก์ตั้งรหัสผ่านใหม่");
+    $c("resetBack").textContent = tt("Back to sign in", "กลับไปเข้าสู่ระบบ");
     $c("agLoad").textContent = tt("Loading…", "กำลังโหลด…");
     $c("clOut") && ($c("clOut").textContent = tt("Sign out", "ออกจากระบบ"));
     $c("clTitle") && ($c("clTitle").textContent = tt("Cloud sync", "ซิงค์คลาวด์"));
@@ -2007,12 +2135,40 @@ body.gate-on{overflow:hidden}
     } catch(e) { $c("agMsg").textContent = errText(e); }
     $c("agGo").disabled = false;
   });
-  $c("agForgot").addEventListener("click", async () => {
-    const mail = $c("agMail").value.trim();
-    if (!mail) { agMsg("Write your email above, then tap this again.", "ใส่อีเมลด้านบน แล้วกดอีกครั้ง"); return; }
-    try { await auth.sendPasswordResetEmail(mail); agMsg("We sent a reset link to your email.", "ส่งลิงก์ตั้งรหัสผ่านใหม่ไปที่อีเมลแล้ว"); }
-    catch(e) { $c("agMsg").textContent = errText(e); }
-  });
+  function showReset(open) {
+    agMsg("");
+    $c("agReset").hidden = !open;
+    $c("agEm").hidden = open;
+    $c("agForgot").hidden = open;
+    if (open) $c("resetMail").value = $c("agMail").value.trim();
+    $c(open ? "resetMail" : "agMail").focus();
+  }
+  $c("agForgot").onclick = () => showReset(true);
+  $c("resetBack").onclick = () => showReset(false);
+  $c("agReset").onsubmit = async e => {
+    e.preventDefault();
+    const btn = $c("resetSend"), mail = $c("resetMail").value.trim();
+    if (btn.disabled || !mail) return;
+    btn.disabled = true;
+    agMsg("Sending…","กำลังส่ง…");
+    try {
+      await auth.sendPasswordResetEmail(mail);
+    } catch (err) {
+      if (err.code !== "auth/user-not-found") {
+        if (!$c("agReset").hidden) $c("agMsg").textContent = errText(err);
+        return;
+      }
+    } finally { btn.disabled = false; }
+    if (!$c("agReset").hidden) {
+      $c("agMail").value = mail;
+      agMsg("If this account exists, check your inbox and spam folder for a reset link.", "หากมีบัญชีนี้ โปรดตรวจสอบกล่องจดหมายและสแปมเพื่อดูลิงก์ตั้งรหัสผ่านใหม่");
+    }
+  };
+
+
+
+
+
   const agLangMark = () => { const cur = tt("en", "th"); document.querySelectorAll("#agLang .seg span").forEach(x => x.classList.toggle("on", x.dataset.v === cur)); };
   $c("agLang").addEventListener("click", () => { const nl = tt("en", "th") === "th" ? "en" : "th";
     if (typeof setLang === "function") setLang(nl); else if (typeof setLang2 === "function") setLang2(nl); else { try { ls.setItem("lang", nl); } catch(e) {} }
